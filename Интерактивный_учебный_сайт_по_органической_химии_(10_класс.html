@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Органическая химия · 10 класс — интерактивный курс по Т. А. Колевич</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Chemistry visualization semantic tokens */
+      --atom-c: #262626;
+      --atom-h: #d0d7de;
+      --atom-o: #da1e28;
+      --atom-n: #0f62fe;
+      --atom-br: #8a3800;
+      --orbital-hybrid: #0f62fe;
+      --orbital-p: #6929c4;
+      --orbital-s: #005d5d;
+      --delta-pos: #0f62fe;
+      --delta-neg: #da1e28;
+      --hbond-color: #198038;
+      --stage-bg: #161616;
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #b28600;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --focus: #0f62fe;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header & KPI Strip */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .masthead-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.18;
+      margin: 0;
+    }
+    .masthead-title strong { font-weight: 600; }
+    .masthead-sub {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 72ch;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 1.65rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .progress-track {
+      height: 4px;
+      background: var(--surface-container-high);
+      width: 100%;
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Navigation Tabs & Toolbar */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .tab-btn.active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-ghost:hover { background: var(--surface-container-high); }
+    .btn-danger {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover { background: var(--error-bg); }
+    .btn-sm { min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: 0.8125rem; }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input, .select {
+      height: 40px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      border-radius: 0;
+    }
+    .select { padding-right: var(--space-xl); }
+
+    /* Workspace Layout */
+    .course-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .sidebar-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      position: sticky;
+      top: var(--space-md);
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+    }
+    .chapter-group { display: grid; gap: var(--space-xs); }
+    .chapter-heading {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lesson-nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-sm);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: start;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .lesson-nav-btn:hover { background: var(--surface-container-high); }
+    .lesson-nav-btn.active {
+      background: var(--background);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+    .lesson-idx {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--outline);
+      margin-top: 4px;
+    }
+    .status-dot.done {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    /* Lesson Reader */
+    .reader-panel {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .lesson-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .tag-done {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .lesson-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .lesson-body {
+      display: grid;
+      gap: var(--space-md);
+      max-width: 72ch;
+    }
+    .lesson-body p { margin: 0; }
+
+    .callout {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout.is-qualitative { border-left-color: var(--tertiary); }
+    .callout-title {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .reaction-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      overflow-x: auto;
+      border-left: 2px solid var(--data-2);
+    }
+    .reaction-cond {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .data-table tr:nth-child(even) td {
+      background: var(--surface-container-low);
+    }
+
+    /* Inline lesson check */
+    .mini-check {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .option-btn {
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .option-btn:hover { background: var(--surface-container-high); }
+    .option-btn.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .option-btn.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    /* Lab Section */
+    .lab-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .lab-pill {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .lab-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .control-stack {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .viz-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .viz-surface-3d {
+      width: 100%;
+      min-height: 360px;
+      height: 360px;
+      background: var(--stage-bg);
+      position: relative;
+      cursor: grab;
+    }
+    .viz-surface-3d:active { cursor: grabbing; }
+    .viz-surface-2d {
+      width: 100%;
+      min-height: 360px;
+      background: var(--background);
+      border: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .viz-surface-svg {
+      width: 100%;
+      min-height: 340px;
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    /* Flashcards */
+    .flashcard-stage {
+      display: grid;
+      gap: var(--space-md);
+      max-width: 720px;
+    }
+    .flashcard {
+      background: var(--surface-container);
+      border-bottom: var(--indicator);
+      padding: var(--space-xl);
+      min-height: 260px;
+      display: grid;
+      align-content: center;
+      gap: var(--space-md);
+      cursor: pointer;
+    }
+    .flashcard-term {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .flashcard-def {
+      font-size: 1rem;
+      color: var(--on-surface);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+
+    .hidden { display: none !important; }
+
+    .feedback-banner {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      font-size: 0.875rem;
+    }
+    .feedback-banner.is-success { border-left-color: var(--positive); background: var(--positive-bg); }
+    .feedback-banner.is-error { border-left-color: var(--error); background: var(--error-bg); }
+
+    @media (max-width: 900px) {
+      .course-layout, .lab-grid { grid-template-columns: 1fr; }
+      .sidebar-panel { position: static; max-height: none; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); }
+      .masthead-title { font-size: 1.5rem; }
+      .viz-surface-3d, .viz-surface-2d { min-height: 280px; height: 280px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="mono-label">10 класс · Органическая химия · По пособию Т. А. Колевич (2019)</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportProgress()">Экспорт прогресса</button>
+          <button type="button" class="btn btn-danger btn-sm" id="reset-progress-btn" onclick="resetProgress(this)">Сбросить прогресс</button>
+        </div>
+      </div>
+
+      <div>
+        <h1 class="masthead-title">Органическая химия: <strong>от вещества к существу</strong></h1>
+        <p class="masthead-sub">Полный курс 10 класса (§§ 1–48), интерактивные 2D/3D-модели молекул, схемы sp³ / sp² / sp гибридизации, симулятор реакций, тесты и карточки терминов с сохранением прогресса.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile is-primary">
+          <span class="mono-label">Прогресс курса</span>
+          <div class="kpi-value" id="kpi-lessons">0 / 16</div>
+          <div class="progress-track"><div class="progress-fill" id="kpi-lessons-bar" style="width: 0%;"></div></div>
+          <span class="kpi-note" id="kpi-lessons-pct">0% параграфов изучено</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="mono-label">Последний урок</span>
+          <div class="kpi-value" style="font-size: 1.05rem; font-family: var(--font-body); font-weight: 600;" id="kpi-last-lesson">Урок 1. Строение атома</div>
+          <div style="margin-top: var(--space-xs);">
+            <button type="button" class="btn btn-primary btn-sm" id="continue-btn" onclick="continueLearning()">Продолжить обучение</button>
+          </div>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="mono-label">Тесты самопроверки</span>
+          <div class="kpi-value" id="kpi-quiz">0 / 20</div>
+          <span class="kpi-note" id="kpi-quiz-note">Пройдите тесты по главам 1–4</span>
+        </div>
+
+        <div class="kpi-tile">
+          <span class="mono-label">Словарь терминов</span>
+          <div class="kpi-value" id="kpi-cards">0 / 24</div>
+          <span class="kpi-note">Освоено ключевых понятий</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-bar" aria-label="Разделы приложения">
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" id="tab-course" onclick="switchView('course')">Учебный курс (Главы 1–4)</button>
+        <button type="button" class="tab-btn" id="tab-lab" onclick="switchView('lab')">Интерактивная лаборатория</button>
+        <button type="button" class="tab-btn" id="tab-quiz" onclick="switchView('quiz')">Тесты самопроверки</button>
+        <button type="button" class="tab-btn" id="tab-cards" onclick="switchView('cards')">Карточки терминов</button>
+      </div>
+
+      <div class="field" style="min-width: 240px;">
+        <label class="field-label" for="global-search">Поиск по урокам, формулам и терминам</label>
+        <input class="input" id="global-search" type="search" placeholder="Например: гибридизация, бутан, глюкоза…" oninput="handleSearch(this.value)">
+      </div>
+    </nav>
+
+    <div id="save-status-banner" class="feedback-banner hidden" role="status"></div>
+
+    <!-- VIEW 1: COURSE -->
+    <main id="view-course" class="course-layout">
+      <aside class="sidebar-panel" aria-label="Навигация по главам">
+        <div class="field">
+          <label class="field-label" for="chapter-filter">Фильтр по главе</label>
+          <select class="select" id="chapter-filter" onchange="filterChapter(this.value)">
+            <option value="all">Все 4 главы (§§ 1–48)</option>
+            <option value="1">Глава 1. Введение (§§ 1–5)</option>
+            <option value="2">Глава 2. Углеводороды (§§ 6–21)</option>
+            <option value="3">Глава 3. Кислородсодержащие (§§ 22–44)</option>
+            <option value="4">Глава 4. Азотсодержащие и ВМС (§§ 45–48)</option>
+          </select>
+        </div>
+        <div id="lesson-toc"></div>
+      </aside>
+
+      <section class="reader-panel" id="lesson-reader" aria-live="polite"></section>
+    </main>
+
+    <!-- VIEW 2: INTERACTIVE LAB -->
+    <section id="view-lab" class="hidden">
+      <div class="lab-subnav" role="tablist" aria-label="Модули лаборатории">
+        <button type="button" class="lab-pill active" id="lab-btn-mol" onclick="switchLab('mol')">1. 2D/3D Конструктор молекул</button>
+        <button type="button" class="lab-pill" id="lab-btn-hyb" onclick="switchLab('hyb')">2. Гибридизация sp³ / sp² / sp</button>
+        <button type="button" class="lab-pill" id="lab-btn-rxn" onclick="switchLab('rxn')">3. Реакции замещения и присоединения</button>
+        <button type="button" class="lab-pill" id="lab-btn-iso" onclick="switchLab('iso')">4. Изомерия и электронная плотность</button>
+      </div>
+
+      <!-- Lab 1: 2D/3D Molecule Builder & Viewer -->
+      <div id="lab-mol" class="lab-grid">
+        <div class="control-stack">
+          <div>
+            <span class="mono-label">Готовые молекулы учебника</span>
+            <div class="field" style="margin-top: var(--space-xs);">
+              <label class="field-label" for="preset-mol">Выберите вещество</label>
+              <select class="select" id="preset-mol" onchange="loadPresetMolecule(this.value)">
+                <option value="methane">Метан (CH₄) — sp³, 109.5°</option>
+                <option value="ethane">Этан (C₂H₆) — насыщенный алкан</option>
+                <option value="ethene">Этилен (C₂H₄) — sp², двойная связь</option>
+                <option value="ethyne">Ацетилен (C₂H₂) — sp, тройная связь</option>
+                <option value="benzene">Бензол (C₆H₆) — ароматическое кольцо</option>
+                <option value="ethanol">Этанол (C₂H₅OH) — спирт</option>
+                <option value="ethanal">Уксусный альдегид (CH₃CHO)</option>
+                <option value="acetic">Уксусная кислота (CH₃COOH)</option>
+                <option value="glycine">Глицин (NH₂–CH₂–COOH)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="border-top: var(--rule); padding-top: var(--space-md); display: grid; gap: var(--space-sm);">
+            <span class="mono-label">Конструктор ациклической цепи</span>
+            <div class="field">
+              <label class="field-label" for="builder-c">Число атомов углерода (C): <strong id="builder-c-val">2</strong></label>
+              <input type="range" id="builder-c" min="1" max="5" value="2" oninput="updateCustomMolecule()">
+            </div>
+            <div class="field">
+              <label class="field-label" for="builder-bond">Тип связи C–C</label>
+              <select class="select" id="builder-bond" onchange="updateCustomMolecule()">
+                <option value="1">Одинарная (σ) — алкан / производное</option>
+                <option value="2">Двойная (σ + π) — алкен (при C ≥ 2)</option>
+                <option value="3">Тройная (σ + 2π) — алкин (при C ≥ 2)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="builder-fg">Функциональная группа у C₁</label>
+              <select class="select" id="builder-fg" onchange="updateCustomMolecule()">
+                <option value="H">–H (углеводород)</option>
+                <option value="OH">–OH (спирт)</option>
+                <option value="Br">–Br (галогеналкан)</option>
+                <option value="COOH">–COOH (карбоновая кислота)</option>
+                <option value="NH2">–NH₂ (амин)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="applyCustomMolecule()">Построить 2D + 3D модель</button>
+          </div>
+
+          <div class="callout">
+            <span class="callout-title" id="mol-info-name">Метан · CH₄</span>
+            <div id="mol-info-meta" class="mono-label" style="color: var(--on-surface);">M = 16 г/моль · Гибридизация: sp³ · Угол: 109.5°</div>
+            <p id="mol-info-desc" style="margin: 0; font-size: 0.875rem;">Тетраэдрическая молекула с четырьмя эквивалентными σ-связями C–H.</p>
+          </div>
+        </div>
+
+        <div class="stage-grid">
+          <div class="viz-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mono-label">2D Структурная формула (SVG)</span>
+              <span class="tag">Валентность C = IV</span>
+            </div>
+            <div class="viz-surface-2d" id="mol-2d-container"></div>
+          </div>
+
+          <div class="viz-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mono-label">3D Шаростержневая модель (перетаскивайте мышью)</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAutoRotate()">Автоповорот</button>
+            </div>
+            <div class="viz-surface-3d" id="mol-3d-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2: Hybridization -->
+      <div id="lab-hyb" class="lab-grid hidden">
+        <div class="control-stack">
+          <span class="mono-label">Состояние атома углерода</span>
+          <div class="field">
+            <label class="field-label" for="hyb-type">Тип гибридизации</label>
+            <select class="select" id="hyb-type" onchange="renderHybridization()">
+              <option value="sp3">sp³-гибридизация (Метан, алканы)</option>
+              <option value="sp2">sp²-гибридизация (Этилен, бензол)</option>
+              <option value="sp">sp-гибридизация (Ацетилен, алкины)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="hyb-stage">Этап формирования орбиталей</label>
+            <select class="select" id="hyb-stage" onchange="renderHybridization()">
+              <option value="ground">1. Основное состояние C (2s² 2p²)</option>
+              <option value="excited">2. Возбуждённое состояние C* (2s¹ 2p³)</option>
+              <option value="hybrid">3. Гибридные и негибридные орбитали</option>
+              <option value="bonds">4. Образование σ- и π-связей в молекуле</option>
+            </select>
+          </div>
+          <div class="callout">
+            <span class="callout-title" id="hyb-title">sp³-гибридизация</span>
+            <p id="hyb-desc" style="margin:0; font-size:0.875rem;"></p>
+          </div>
+        </div>
+
+        <div class="viz-card">
+          <span class="mono-label">Электронно-орбитальная схема и геометрия перекрывания</span>
+          <div class="viz-surface-svg" id="hyb-svg-host" style="min-height: 400px;"></div>
+        </div>
+      </div>
+
+      <!-- Lab 3: Reactions Simulator -->
+      <div id="lab-rxn" class="lab-grid hidden">
+        <div class="control-stack">
+          <span class="mono-label">Условия химической реакции</span>
+          <div class="field">
+            <label class="field-label" for="rxn-select">Выберите превращение из курса 10 класса</label>
+            <select class="select" id="rxn-select" onchange="selectReaction(this.value)">
+              <option value="alkane_sub">Метан + Cl₂ (на свету, hν) — замещение</option>
+              <option value="alkene_br">Этилен + Br₂ (водн.) — присоединение (качеств.)</option>
+              <option value="alkene_h2o">Этилен + H₂O (H₂SO₄, t) — гидратация</option>
+              <option value="alc_dehyd">Этанол (H₂SO₄ конц., t > 140 °C) — дегидратация</option>
+              <option value="alc_ox">Этанол + CuO (t) — неполное окисление</option>
+              <option value="ald_ag">Этаналь + Ag₂O (аммиачн. р-р, t) — серебряное зеркало</option>
+              <option value="ald_cu">Этаналь + 2Cu(OH)₂ (нагревание) — красный Cu₂O</option>
+              <option value="gly_cu">Глицерин + Cu(OH)₂ (без нагрев.) — васильковый комплекс</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="rxn-step">Шаг механизма: <strong id="rxn-step-lbl">1 / 3</strong></label>
+            <input type="range" id="rxn-step" min="0" max="2" value="0" oninput="renderReactionStep(this.value)">
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" onclick="stepReaction(-1)">Назад</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="stepReaction(1)">Следующий этап</button>
+          </div>
+
+          <div class="callout is-qualitative">
+            <span class="callout-title">Наблюдаемый эффект и механизм</span>
+            <p id="rxn-effect" style="margin:0; font-size:0.875rem;"></p>
+          </div>
+        </div>
+
+        <div class="viz-card">
+          <span class="mono-label">Визуализация разрыва и образования связей</span>
+          <div class="reaction-box" id="rxn-equation"></div>
+          <div class="viz-surface-svg" id="rxn-svg-host" style="min-height: 330px;"></div>
+        </div>
+      </div>
+
+      <!-- Lab 4: Isomerism & Electron Density -->
+      <div id="lab-iso" class="lab-grid hidden">
+        <div class="control-stack">
+          <span class="mono-label">Изомерия и межмолекулярные силы</span>
+          <div class="field">
+            <label class="field-label" for="iso-pair">Сравнение изомеров</label>
+            <select class="select" id="iso-pair" onchange="renderIsomerPair(this.value)">
+              <option value="c4h10">C₄H₁₀: н-Бутан vs Изобутан (изомерия скелета)</option>
+              <option value="c4h8_pos">C₄H₈: Бутен-1 vs Бутен-2 (положения кратной связи)</option>
+              <option value="c4h8_geom">C₄H₈: цис-Бутен-2 vs транс-Бутен-2 (геометрическая)</option>
+              <option value="c2h6o">C₂H₆O: Этанол vs Диметиловый эфир (межклассовая)</option>
+              <option value="c4h6">C₄H₆: Бутин-1 vs Бутадиен-1,3 (межклассовая)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="density-mol">Электронная плотность и H-связи</label>
+            <select class="select" id="density-mol" onchange="renderDensity(this.value)">
+              <option value="methanol">Метанол CH₃–OH (tкип = +65 °C)</option>
+              <option value="ethane">Этан CH₃–CH₃ (tкип = −89 °C)</option>
+              <option value="acetic">Уксусная кислота CH₃COOH (димеры, tкип = +118 °C)</option>
+              <option value="methylamine">Метиламин CH₃NH₂ (неподелённая пара на N)</option>
+            </select>
+          </div>
+          <div class="callout">
+            <span class="callout-title" id="density-title">Водородная связь</span>
+            <p id="density-desc" style="margin:0; font-size:0.875rem;"></p>
+          </div>
+        </div>
+
+        <div class="stage-grid">
+          <div class="viz-card">
+            <span class="mono-label">Структурное сравнение изомеров</span>
+            <div class="viz-surface-svg" id="iso-svg-host" style="min-height: 300px;"></div>
+          </div>
+          <div class="viz-card">
+            <span class="mono-label">Распределение зарядов (δ+ / δ−) и температуры кипения</span>
+            <div class="viz-surface-svg" id="density-svg-host" style="min-height: 300px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: QUIZZES -->
+    <section id="view-quiz" class="hidden">
+      <div class="lab-grid">
+        <div class="control-stack">
+          <span class="mono-label">Настройки тестирования</span>
+          <div class="field">
+            <label class="field-label" for="quiz-chapter">Выберите главу</label>
+            <select class="select" id="quiz-chapter" onchange="filterQuiz(this.value)">
+              <option value="all">Все главы (20 вопросов)</option>
+              <option value="1">Глава 1. Строение атома и теория Бутлерова</option>
+              <option value="2">Глава 2. Углеводороды</option>
+              <option value="3">Глава 3. Кислородсодержащие соединения</option>
+              <option value="4">Глава 4. Азотсодержащие и биополимеры</option>
+            </select>
+          </div>
+          <div class="callout">
+            <span class="callout-title">Статистика ответов</span>
+            <div class="kpi-value" id="quiz-score-big">0 / 20</div>
+            <p class="kpi-note" style="margin:0;">Результаты сохраняются автоматически после каждого ответа.</p>
+          </div>
+        </div>
+        <div id="quiz-container" class="reader-panel"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FLASHCARDS -->
+    <section id="view-cards" class="hidden">
+      <div class="lab-grid">
+        <div class="control-stack">
+          <span class="mono-label">Словарь курса (24 термина)</span>
+          <div class="field">
+            <label class="field-label" for="cards-chapter">Фильтр по главе</label>
+            <select class="select" id="cards-chapter" onchange="filterCards(this.value)">
+              <option value="all">Все термины</option>
+              <option value="1">Глава 1. Основы и связи</option>
+              <option value="2">Глава 2. Углеводороды</option>
+              <option value="3">Глава 3. Кислородсодержащие</option>
+              <option value="4">Глава 4. Азотсодержащие и ВМС</option>
+            </select>
+          </div>
+          <div class="callout">
+            <span class="callout-title">Прогресс по карточкам</span>
+            <div class="kpi-value" id="cards-mastered-count">0 / 24</div>
+            <span class="kpi-note">Нажмите на карточку, чтобы увидеть определение</span>
+          </div>
+        </div>
+
+        <div class="flashcard-stage">
+          <div class="flashcard" id="flashcard-box" onclick="flipCard()" tabindex="0" role="button" aria-label="Перевернуть карточку">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mono-label" id="card-meta">Карточка 1 из 24 · Глава 1</span>
+              <span class="tag" id="card-status-tag">На изучении</span>
+            </div>
+            <h2 class="flashcard-term" id="card-term">Атомная орбиталь</h2>
+            <div class="flashcard-def hidden" id="card-def"></div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-ghost" onclick="moveCard(-1)">Предыдущая</button>
+            <button type="button" class="btn btn-secondary" onclick="flipCard()">Показать / скрыть ответ</button>
+            <button type="button" class="btn btn-primary" onclick="markCardMastered()">Отметить «Знаю»</button>
+            <button type="button" class="btn btn-ghost" onclick="moveCard(1)">Следующая</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="border-top: var(--rule); padding-top: var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; gap: var(--space-sm);">
+      <span class="mono-label">Источники: Т. А. Колевич, Вадим Э. Матулис, Виталий Э. Матулис, И. Н. Варакса. «Химия. 10 класс», Минск, 2019</span>
+      <span class="mono-label">Автосохранение учебного профиля активно</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================
+    // 1. COURSE CURRICULUM DATA (GROUNDED IN KOLEVICH 10 KL)
+    // =========================================================
+    const LESSONS = [
+      {
+        id: 'l1', ch: 1, par: '§§ 1–2',
+        title: `Строение атома и электронные орбитали`,
+        summary: `Ядро, энергетические уровни, формы s- и p-орбиталей, основное и возбуждённое состояние атома углерода.`,
+        paragraphs: [
+          `В центре атома находится положительно заряженное ядро (заряд равен атомному номеру элемента). Вокруг ядра движутся электроны, образуя электронную оболочку; атом в целом электронейтрален.`,
+          `В 10-м классе особое внимание уделяется второму периоду, в частности бору и углероду. У атома углерода (Z = 6) электронная конфигурация основного состояния: 1s² 2s² 2p². На внешнем уровне находятся 4 электрона и 4 орбитали (одна 2s и три 2p).`,
+          `При переходе в возбуждённое состояние (обозначается C*) один 2s-электрон переходит на свободную 2p-орбиталь: 1s² 2s¹ 2p³. Теперь у углерода 4 неспаренных электрона, что объясняет его постоянную четырёхвалентность в органических соединениях.`
+        ],
+        reactionCond: `Возбуждение атома углерода при образовании связей`,
+        reactionEq: `C (1s² 2s² 2p²)  →  C* (1s² 2s¹ 2p³)  [4 неспаренных электрона]`,
+        calloutTitle: `Уникальность атома углерода (§ 2)`,
+        calloutText: `Внешний уровень углерода заполнен ровно наполовину (4 электрона на 4 орбиталях). Атому невыгодно ни отдавать, ни принимать электроны — выгодно обобществлять их, образуя прочные ковалентные связи друг с другом в длинные цепи и циклы.`,
+        check: {
+          q: `Сколько неспаренных электронов у атома углерода в возбуждённом состоянии C*?`,
+          opts: [`2`, `4`, `6`, `3`],
+          ans: 1,
+          exp: `В возбуждённом состоянии C* конфигурация внешнего уровня 2s¹ 2p³, что даёт 4 неспаренных электрона.`
+        }
+      },
+      {
+        id: 'l2', ch: 1, par: '§§ 3–4',
+        title: `Типы химической связи. Ковалентная связь`,
+        summary: `Образование ковалентных связей за счёт перекрывания электронных орбиталей; σ- и π-связи, полярность.`,
+        paragraphs: [
+          `Ковалентная связь возникает при обобществлении пары электронов между атомами. В органических молекулах преобладают ковалентные связи C–C (неполярные) и C–H, C–O, C–N (слабо- и сильнополярные).`,
+          `По способу перекрывания орбиталей различают σ-связь (сигма, перекрывание вдоль линии, соединяющей центры ядер атомов) и π-связь (пи, боковое перекрывание негибридных p-орбиталей по обе стороны от оси связи).`,
+          `Одинарная связь всегда является σ-связью. Двойная связь состоит из одной σ- и одной π-связи, а тройная — из одной σ- и двух взаимно перпендикулярных π-связей.`
+        ],
+        reactionCond: `Кратность и состав ковалентных связей`,
+        reactionEq: `Одинарная: 1σ   |   Двойная: 1σ + 1π   |   Тройная: 1σ + 2π`,
+        calloutTitle: `Прочность σ- и π-связей`,
+        calloutText: `Боковое перекрывание при образовании π-связи меньше, чем осевое при σ-связи, поэтому π-связь менее прочна и легче разрывается в реакциях присоединения.`,
+        check: {
+          q: `Из каких связей состоит двойная углерод-углеродная связь C=C?`,
+          opts: [`Две σ-связи`, `Две π-связи`, `Одна σ- и одна π-связь`, `Одна ионная и одна ковалентная`],
+          ans: 2,
+          exp: `Первая связь между атомами — всегда осевая σ-связь, вторая — боковая π-связь.`
+        }
+      },
+      {
+        id: 'l3', ch: 1, par: '§ 5',
+        title: `Предмет органической химии. Теория А. М. Бутлерова`,
+        summary: `«Химия живого», основные положения теории химического строения органических соединений и явление изомерии.`,
+        paragraphs: [
+          `Органическая химия изучает соединения углерода — «химию живого», поскольку все живые организмы преимущественно состоят из органических веществ. Переход от углеводородов к кислород- и азотсодержащим соединениям — это путь «от вещества к существу».`,
+          `Теория химического строения (А. М. Бутлеров, 1861) утверждает: атомы в молекулах соединены в определённой последовательности согласно их валентности; свойства веществ зависят не только от качественного и количественного состава, но и от химического строения молекулы.`,
+          `Многообразие органических веществ (десятки миллионов) объясняется способностью углерода образовывать линейные, разветвлённые и циклические цепи, а также явлением изомерии — существованием веществ с одинаковой молекулярной формулой, но разным строением.`
+        ],
+        reactionCond: `Пример структурных изомеров состава C₄H₁₀`,
+        reactionEq: `CH₃–CH₂–CH₂–CH₃ (н-бутан)   и   CH₃–CH(CH₃)–CH₃ (изобутан)`,
+        calloutTitle: `Ключевой принцип`,
+        calloutText: `Зная строение молекулы, можно предсказать её химические свойства, а по свойствам — установить химическое строение вещества.`,
+        check: {
+          q: `Чем объясняется существование н-бутана и изобутана при одинаковой формуле C₄H₁₀?`,
+          opts: [`Аллотропией`, `Изомерией углеродного скелета`, `Изотопией`, `Полимеризацией`],
+          ans: 1,
+          exp: `Оба вещества имеют состав C₄H₁₀, но различный порядок соединения атомов углерода (линейная и разветвлённая цепь).`
+        }
+      },
+      {
+        id: 'l4', ch: 2, par: '§§ 6–9',
+        title: `Алканы: sp³-гибридизация, гомология и номенклатура`,
+        summary: `Насыщенные углеводороды CnH2n+2, тетраэдрический угол 109.5°, гомологическая разность CH₂ и правила ИЮПАК.`,
+        paragraphs: [
+          `Алканы — насыщенные углеводороды с общей формулой CₙH₂ₙ₊₂, в молекулах которых атомы углерода соединены только одинарными σ-связями. Каждый атом углерода находится в состоянии sp³-гибридизации (4 эквивалентные орбитали под углом 109.5°).`,
+          `Ряд веществ, сходных по строению и свойствам и отличающихся друг от друга на одну или несколько групп CH₂ (гомологическая разность), называется гомологическим рядом: метан CH₄, этан C₂H₆, пропан C₃H₈, бутан C₄H₁₀, пентан C₅H₁₂…`,
+          `По систематической номенклатуре выбирают самую длинную углеродную цепь, нумеруют её с конца, к которому ближе разветвление, и указывают положения и названия радикалов (метил –, этил –).`
+        ],
+        reactionCond: `Первые члены гомологического ряда алканов (C₁–C₄ — газы, C₅–C₁₅ — жидкости)`,
+        reactionEq: `CH₄ → C₂H₆ → C₃H₈ → C₄H₁₀ → C₅H₁₂  [разность Δ = CH₂]`,
+        calloutTitle: `Начало изомерии у алканов`,
+        calloutText: `У метана, этана и пропана изомеров нет. Структурная изомерия у алканов начинается с бутана C₄H₁₀ (2 изомера), у пентана C₅H₁₂ уже 3 изомера.`,
+        check: {
+          q: `Чему равен валентный угол при sp³-гибридизации в молекуле метана?`,
+          opts: [`90°`, `109.5°`, `120°`, `180°`],
+          ans: 1,
+          exp: `Четыре sp³-гибридные орбитали направлены к вершинам правильного тетраэдра под углом 109.5°.`
+        }
+      },
+      {
+        id: 'l5', ch: 2, par: '§§ 10–11',
+        title: `Химические свойства алканов и установление формулы`,
+        summary: `Реакции замещения (галогенирование на свету), горение, термическое разложение и расчёт молекулярной формулы.`,
+        paragraphs: [
+          `Алканы малоактивны при обычных условиях («парафины» — лишённые сродства). Характерными реакциями для них являются реакции замещения: при освещении метан взаимодействует с хлором ступенчато с образованием хлорметана, дихлорметана, хлороформа и CCl₄.`,
+          `При достатке кислорода алканы полностью сгорают до углекислого газа и воды с выделением большого количества теплоты. При сильном нагревании без доступа воздуха происходит разложение (метан при 1500 °C образует ацетилен и водород).`,
+          `В § 11 рассматривается установление молекулярной формулы по массовым долям элементов (ω), плотности газа и продуктам сгорания (m(CO₂) и m(H₂O)).`
+        ],
+        reactionCond: `Радикальное замещение на свету (hν) и полное горение`,
+        reactionEq: `CH₄ + Cl₂  —(hν)→  CH₃Cl + HCl   |   CH₄ + 2O₂ → CO₂ + 2H₂O`,
+        calloutTitle: `Алгоритм установления формулы (§ 11)`,
+        calloutText: `1) Находят отношение числа атомов n(C):n(H) по массовым долям или массам CO₂ и H₂O (простейшая формула); 2) Находят молярную массу по относительной плотности D; 3) Сравнивают массы и определяют истинную формулу.`,
+        check: {
+          q: `Какой тип реакций наиболее характерен для предельных углеводородов (алканов)?`,
+          opts: [`Присоединение`, `Замещение`, `Полимеризация`, `Гидратация`],
+          ans: 1,
+          exp: `У алканов все валентности насыщены (только σ-связи), поэтому для них характерны реакции замещения водорода.`
+        }
+      },
+      {
+        id: 'l6', ch: 2, par: '§§ 12–14',
+        title: `Алкены: строение, sp²-гибридизация и изомерия`,
+        summary: `Ненасыщенные углеводороды CnH2n, двойная связь, структурная и пространственная (цис-/транс-) изомерия.`,
+        paragraphs: [
+          `Алкены — ненасыщенные углеводороды с одной двойной связью C=C и общей формулой CₙH₂ₙ. Простейший представитель — этилен (этен) C₂H₄.`,
+          `Атомы углерода при двойной связи находятся в sp²-гибридизации: три гибридные орбитали образуют σ-связи в одной плоскости под углом 120°, а негибридные p-орбитали перекрываются с образованием π-связи.`,
+          `Помимо изомерии углеродного скелета и положения двойной связи (начиная с бутена C₄H₈), у алкенов есть пространственная цис-/транс-изомерия, так как свободное вращение вокруг двойной связи невозможно.`
+        ],
+        reactionCond: `Пространственная изомерия бутена-2`,
+        reactionEq: `цис-бутен-2 (группы CH₃ по одну сторону C=C)  ≠  транс-бутен-2 (по разные стороны)`,
+        calloutTitle: `Межклассовая изомерия`,
+        calloutText: `Алкены CₙH₂ₙ изомерны циклоалканам — насыщенным циклическим углеводородам того же состава (например, пропен и циклопропан C₃H₆).`,
+        check: {
+          q: `Почему у бутена-2 возможны цис- и транс-изомеры, а у бутана — нет?`,
+          opts: [`Из-за разной массы`, `Из-за отсутствия свободного вращения вокруг двойной связи C=C`, `Из-за водородных связей`, `Из-за наличия кислорода`],
+          ans: 1,
+          exp: `Разрыв π-связи требует большой энергии, поэтому заместители фиксированы по одну (цис-) или разные (транс-) стороны плоскости двойной связи.`
+        }
+      },
+      {
+        id: 'l7', ch: 2, par: '§§ 15–17',
+        title: `Свойства и получение алкенов. Алкадиены`,
+        summary: `Присоединение H₂, Br₂, HBr, H₂O, полимеризация, качественные пробы с бромной водой и KMnO₄, бутадиен-1,3.`,
+        paragraphs: [
+          `Благодаря наличию π-связи алкены легко вступают в реакции присоединения: гидрирование (+H₂), галогенирование (+Br₂), гидрогалогенирование (+HBr) и гидратация (+H₂O в присутствии H₂SO₄ при нагревании с образованием спирта).`,
+          `Обесцвечивание бромной воды и разбавленного водного раствора перманганата калия (KMnO₄) служат качественными реакциями на кратную связь.`,
+          `В лаборатории этилен получают дегидратацией этанола концентрированной серной кислотой при t > 140 °C. При полимеризации этилен даёт полиэтилен (–CH₂–CH₂–)ₙ. Алкадиены (CₙH₂ₙ₋₂) содержат две двойные связи (например, бутадиен-1,3 — основа синтетических каучуков).`
+        ],
+        reactionCond: `Обратимость гидратации / дегидратации и качественная проба`,
+        reactionEq: `CH₂=CH₂ + H₂O ⇄(H₂SO₄, t) CH₃–CH₂OH   |   CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br (обесцвечивание)`,
+        calloutTitle: `Практическая работа 1 (§ 16)`,
+        calloutText: `При нагревании этанола с концентрированной H₂SO₄ (> 140 °C) выделяется этилен, который обесцвечивает раствор иода/брома и раствор KMnO₄.`,
+        check: {
+          q: `Какое условие необходимо для получения этилена дегидратацией этанола?`,
+          opts: [`Избыток воды при 20 °C`, `Концентрированная H₂SO₄ и t > 140 °C`, `Освещение УФ-светом`, `Раствор щёлочи на холоду`],
+          ans: 1,
+          exp: `Для отщепления воды от молекулы спирта требуется водоотнимающий агент (конц. H₂SO₄) и температура выше 140 °C.`
+        }
+      },
+      {
+        id: 'l8', ch: 2, par: '§§ 18–20',
+        title: `Алкины и ароматические углеводороды (бензол)`,
+        summary: `Тройная связь и sp-гибридизация в ацетилене, реакция Кучерова, строение и свойства бензола C₆H₆.`,
+        paragraphs: [
+          `Алкины (CₙH₂ₙ₋₂) содержат тройную связь C≡C (одна σ- и две π-связи). Углерод при тройной связи находится в sp-гибридизации (линейное строение, угол 180°). Простейший представитель — ацетилен HC≡CH.`,
+          `Алкины изомерны алкадиенам (межклассовая изомерия, например C₄H₆: бутин-1 и бутадиен-1,3). При гидратации ацетилена в присутствии солей ртути(II) и серной кислоты образуется уксусный альдегид.`,
+          `Ароматические углеводороды представлены бензолом C₆H₆. Все 6 атомов углерода в плоском шестиугольнике находятся в sp²-гибридизации и образуют единую сопряжённую π-систему. Для бензола характерны реакции замещения (бромирование с FeBr₃, нитрование), а присоединение идёт лишь в жёстких условиях.`
+        ],
+        reactionCond: `Гидратация ацетилена и замещение в бензоле`,
+        reactionEq: `HC≡CH + H₂O —(Hg²⁺, H₂SO₄)→ CH₃CHO   |   C₆H₆ + Br₂ —(FeBr₃)→ C₆H₅Br + HBr`,
+        calloutTitle: `Особое свойство бензола`,
+        calloutText: `В отличие от алкенов и алкинов, бензол не обесцвечивает бромную воду и водный раствор KMnO₄ при обычных условиях из-за высокой устойчивости ароматической π-системы.`,
+        check: {
+          q: `Какой продукт образуется при гидратации ацетилена в присутствии солей ртути(II)?`,
+          opts: [`Этиловый спирт`, `Уксусный альдегид`, `Этиленгликоль`, `Уксусная кислота`],
+          ans: 1,
+          exp: `Присоединение воды к ацетилену (реакция Кучерова) приводит к образованию уксусного альдегида CH₃CHO.`
+        }
+      },
+      {
+        id: 'l9', ch: 2, par: '§ 21',
+        title: `Природные источники углеводородов и переработка нефти`,
+        summary: `Природный газ, фракционная перегонка нефти, октановое число, крекинг и риформинг.`,
+        paragraphs: [
+          `Основными природными источниками углеводородов служат природный и попутный нефтяной газ, нефть и каменный уголь. Нефть — сложная смесь жидких и растворённых углеводородов, поэтому она не имеет постоянной температуры кипения.`,
+          `Первичная переработка нефти — перегонка (ректификация), основанная на различии температур кипения фракций. Бензиновая фракция (40–200 °C) содержит углеводороды C₅–C₁₁, но прямой перегонкой получают бензин с низким октановым числом (< 65).`,
+          `Вторичная переработка изменяет структуру углеводородов: крекинг расщепляет тяжёлые длинные цепи на более лёгкие алканы и алкены бензиновой фракции, а риформинг превращает линейные алканы в разветвлённые и ароматические, повышая октановое число.`
+        ],
+        reactionCond: `Термический крекинг углеводородов нефти`,
+        reactionEq: `C₁₆H₃₄  —(t, p / кат.)→  C₈H₁₈ (алкан) + C₈H₁₆ (алкен)`,
+        calloutTitle: `Октановое число`,
+        calloutText: `Устойчивость бензина к детонации зависит от строения молекул: разветвлённые и ароматические углеводороды горят плавнее неразветвлённых алканов.`,
+        check: {
+          q: `Какой процесс вторичной переработки расщепляет тяжёлые молекулы углеводородов нефти на более лёгкие?`,
+          opts: [`Перегонка`, `Крекинг`, `Гидратация`, `Этерификация`],
+          ans: 1,
+          exp: `Крекинг — процесс расщепления длинных углеродных цепей тяжёлых фракций нефти на углеводороды бензиновой фракции.`
+        }
+      },
+      {
+        id: 'l10', ch: 3, par: '§§ 22–24',
+        title: `Насыщенные одноатомные спирты и водородная связь`,
+        summary: `Гидроксильная группа –OH, аномально высокие температуры кипения, взаимодействие с Na, HBr, CuO.`,
+        paragraphs: [
+          `Одноатомные насыщенные спирты содержат одну группу –OH (гидроксильную) и имеют общую формулу CₙH₂ₙ₊₁OH (или R–OH). Свойства спиртов определяются полярностью связи O–H и наличием водородных связей.`,
+          `Между молекулами спиртов образуются межмолекулярные водородные связи (O–H···O), поэтому их температуры кипения аномально высоки по сравнению с алканами близкой массы (этан кипит при −89 °C, а метанол — при +65 °C, этанол — при +78 °C).`,
+          `Спирты реагируют со щелочными металлами (выделяется H₂ и образуются алкоголяты), галогеноводородами (образование галогеналканов), дегидратируются до алкенов/простых эфиров и окисляются оксидом меди(II) при нагревании до альдегидов.`
+        ],
+        reactionCond: `Взаимодействие с натрием и неполное окисление оксидом меди(II)`,
+        reactionEq: `2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑   |   C₂H₅OH + CuO —(t)→ CH₃CHO + Cu + H₂O`,
+        calloutTitle: `Визуальный признак окисления спирта CuO (§ 24)`,
+        calloutText: `Чёрная от оксида меди(II) медная проволока при погружении в нагретый этанол восстанавливается до блестящей металлической меди и появляется запах уксусного альдегида.`,
+        check: {
+          q: `Почему температура кипения метанола (+65 °C) намного выше температуры кипения этана (−89 °C)?`,
+          opts: [`Из-за большей молярной массы метанола`, `Из-за образования межмолекулярных водородных связей`, `Из-за наличия двойных связей`, `Из-за ионной кристаллической решётки`],
+          ans: 1,
+          exp: `Молярные массы близки (32 и 30 г/моль), но полярная группа –OH образует прочные межмолекулярные водородные связи.`
+        }
+      },
+      {
+        id: 'l11', ch: 3, par: '§§ 25–28',
+        title: `Многоатомные спирты и фенолы`,
+        summary: `Этиленгликоль, глицерин, качественная реакция с Cu(OH)₂ (васильково-синий раствор), свойства фенола.`,
+        paragraphs: [
+          `Многоатомные спирты содержат несколько групп –OH у разных атомов углерода (два –OH у одного углерода неустойчивы и отщепляют воду). Важнейшие представители: этиленгликоль HO–CH₂–CH₂–OH и глицерин CH₂(OH)–CH(OH)–CH₂(OH).`,
+          `Качественной реакцией на многоатомные спирты является взаимодействие со свежеосаждённым голубым осадком гидроксида меди(II): осадок растворяется с образованием прозрачного раствора ярко-синего (василькового) цвета (Лабораторный опыт 3).`,
+          `Фенол C₆H₅OH содержит группу –OH, соединённую непосредственно с бензольным кольцом. Влияние бензольного кольца усиливает кислотные свойства (фенол реагирует даже со щелочами NaOH, образуя феноляты), а –OH-группа активирует кольцо к замещению (обесцвечивание бромной воды с белым осадком 2,4,6-трибромфенола).`
+        ],
+        reactionCond: `Качественная реакция на многоатомные спирты и кислотность фенола`,
+        reactionEq: `Глицерин + Cu(OH)₂ → васильково-синий комплекс   |   C₆H₅OH + NaOH → C₆H₅ONa + H₂O`,
+        calloutTitle: `Различие спиртов и фенолов`,
+        calloutText: `Одноатомные спирты реагируют со щелочными металлами (Na), но НЕ реагируют со щелочами (NaOH). Фенол реагирует и с Na, и с NaOH!`,
+        check: {
+          q: `Что наблюдается при добавлении глицерина к свежеосаждённому осадку Cu(OH)₂?`,
+          opts: [`Выделение газа`, `Растворение осадка и образование васильково-синего раствора`, `Выпадение красного осадка`, `Образование серебряного зеркала`],
+          ans: 1,
+          exp: `Глицерин образует с Cu(OH)₂ растворимое комплексное соединение васильково-синего цвета (качественная реакция на многоатомные спирты).`
+        }
+      },
+      {
+        id: 'l12', ch: 3, par: '§§ 29–30',
+        title: `Альдегиды и кетоны. Качественные реакции`,
+        summary: `Карбонильная группа C=O, реакции восстановления до спиртов и окисления (Ag₂O и Cu(OH)₂ при нагревании).`,
+        paragraphs: [
+          `Альдегиды (R–CHO) содержат альдегидную группу на конце цепи, кетоны (R–CO–R') — карбонильную группу внутри цепи. По месту двойной связи C=O альдегиды присоединяют водород (восстанавливаются до первичных спиртов).`,
+          `Важнейшие качественные реакции на альдегиды основаны на их лёгком окислении до карбоновых кислот: 1) реакция «серебряного зеркала» с аммиачным раствором оксида серебра Ag₂O при нагревании; 2) окисление свежеосаждённым Cu(OH)₂ при нагревании (голубой осадок переходит в жёлтый CuOH, а затем в красный Cu₂O).`,
+          `Получают альдегиды неполным окислением первичных спиртов (CuO или K₂Cr₂O₇/H₂SO₄ в Практической работе 4) или гидратацией ацетилена.`
+        ],
+        reactionCond: `Реакция «серебряного зеркала» и окисление Cu(OH)₂ при нагревании`,
+        reactionEq: `CH₃CHO + Ag₂O —(t)→ CH₃COOH + 2Ag↓   |   CH₃CHO + 2Cu(OH)₂ —(t)→ CH₃COOH + Cu₂O↓ + 2H₂O`,
+        calloutTitle: `Тонкость лабораторного опыта (§ 30)`,
+        calloutText: `Избыток CuSO₄ даёт лишний Cu(OH)₂, который при нагревании разлагается до чёрного CuO и маскирует красный осадок Cu₂O.`,
+        check: {
+          q: `Какого цвета осадок образуется при нагревании альдегида со свежеосаждённым гидроксидом меди(II)?`,
+          opts: [`Белый`, `Красный (Cu₂O)`, `Васильково-синий раствор`, `Чёрный`],
+          ans: 1,
+          exp: `Медь(II) восстанавливается альдегидом до оксида меди(I) Cu₂O кирпично-красного цвета.`
+        }
+      },
+      {
+        id: 'l13', ch: 3, par: '§§ 31–37',
+        title: `Карбоновые кислоты: строение, свойства и взаимосвязь классов`,
+        summary: `Карбоксильная группа –COOH, водородные димеры, кислотные свойства, непредельные кислоты, переходы между классами.`,
+        paragraphs: [
+          `Карбоновые кислоты содержат карбоксильную группу –COOH. Между молекулами кислот образуются прочные парные водородные связи (димеры), поэтому у кислот ещё более высокие температуры кипения, чем у спиртов. Низшие кислоты (муравьиная, уксусная, пропановая) неограниченно растворимы в воде; высшие (пальмитиновая C₁₅H₃₁COOH, стеариновая C₁₇H₃₅COOH) — твёрдые, в воде нерастворимы.`,
+          `Кислоты изменяют окраску индикаторов, реагируют с активными металлами, основными оксидами, основаниями (щёлочами), солями более слабых кислот, а также со спиртами (реакция этерификации).`,
+          `Непредельные карбоновые кислоты (олеиновая C₁₇H₃₃COOH, линолевая, линоленовая) содержат двойные связи C=C и дополнительно обесцвечивают бромную воду. § 37 обобщает генетическую цепь: углеводород → спирт → альдегид → карбоновая кислота.`
+        ],
+        reactionCond: `Диссоциация слабой уксусной кислоты и схема генетической связи (§ 37)`,
+        reactionEq: `CH₃COOH ⇄ CH₃COO⁻ + H⁺   |   C₂H₄ —(+H₂O)→ C₂H₅OH —([O])→ CH₃CHO —([O])→ CH₃COOH`,
+        calloutTitle: `Особое свойство муравьиной кислоты`,
+        calloutText: `В структуре H–C(=O)–OH присутствует альдегидный фрагмент, поэтому муравьиная кислота (в отличие от уксусной) даёт реакцию «серебряного зеркала»!`,
+        check: {
+          q: `Какие из перечисленных карбоновых кислот относятся к высшим ненасыщенным?`,
+          opts: [`Муравьиная и уксусная`, `Пальмитиновая и стеариновая`, `Олеиновая и линолевая`, `Пропановая и масляная`],
+          ans: 2,
+          exp: `Олеиновая (одна C=C), линолевая (две C=C) и линоленовая (три C=C) — высшие ненасыщенные жирные кислоты.`
+        }
+      },
+      {
+        id: 'l14', ch: 3, par: '§§ 38–40',
+        title: `Сложные эфиры, жиры и мыла`,
+        summary: `Реакция этерификации, обратимый и щелочной гидролиз (омыление), жидкие и твёрдые жиры.`,
+        paragraphs: [
+          `Сложные эфиры образуются при взаимодействии карбоновых кислот со спиртами в присутствии серной кислоты (реакция этерификации). Реакция обратима: обратный процесс называется гидролизом сложного эфира.`,
+          `Жиры — это сложные эфиры трёхатомного спирта глицерина и высших жирных кислот (триглицериды). Твёрдые жиры (животные) образованы преимущественно остатками насыщенных кислот (пальмитиновой, стеариновой); жидкие жиры (растительные масла) содержат остатки ненасыщенных кислот (олеиновой, линолевой).`,
+          `При гидрировании жидких жиров получают твёрдые жиры (маргарин). При щелочном гидролизе (омылении) жиров образуются глицерин и соли высших карбоновых кислот — мыла (натриевые — твёрдые, калиевые — жидкие).`
+        ],
+        reactionCond: `Реакция этерификации (обратимая) и омыление`,
+        reactionEq: `CH₃COOH + C₂H₅OH ⇄(H₂SO₄) CH₃COOC₂H₅ + H₂O   |   Жир + 3NaOH → Глицерин + 3RCOONa (мыло)`,
+        calloutTitle: `Практическое отличие растительных масел`,
+        calloutText: `Жидкие растительные масла содержат двойные связи в углеводородных остатках, поэтому они обесцвечивают бромную воду.`,
+        check: {
+          q: `Какие продукты образуются при щелочном гидролизе (омылении) жиров?`,
+          opts: [`Этиленгликоль и уксусная кислота`, `Глицерин и соли высших карбоновых кислот (мыла)`, `Глюкоза и этанол`, `Только вода и углекислый газ`],
+          ans: 1,
+          exp: `При нагревании жиров со щелочами образуются трёхатомный спирт глицерин и натриевые или калиевые соли высших жирных кислот.`
+        }
+      },
+      {
+        id: 'l15', ch: 3, par: '§§ 41–44',
+        title: `Углеводы: глюкоза, сахароза, крахмал, целлюлоза`,
+        summary: `Моно-, ди- и полисахариды, двойственная природа глюкозы (спирт + альдегид), гидролиз, качественные пробы.`,
+        paragraphs: [
+          `Глюкоза C₆H₁₂O₆ (моносахарид) в открытой форме имеет одну альдегидную и пять гидроксильных групп, поэтому проявляет свойства и многоатомного спирта (васильково-синий раствор с Cu(OH)₂ без нагревания), и альдегида («серебряное зеркало» и красный Cu₂O при нагревании, с образованием глюконовой кислоты).`,
+          `Сахароза C₁₂H₂₂O₁₁ (дисахарид) образуется из остатков глюкозы и фруктозы; при кислотном гидролизе распадается на глюкозу и фруктозу. Сахароза не имеет свободной альдегидной группы и не даёт реакцию «серебряного зеркала».`,
+          `Крахмал и целлюлоза — природные полисахариды состава (C₆H₁₀O₅)ₙ. Крахмал даёт с раствором иода характерное синее окрашивание и подвергается ступенчатому гидролизу до глюкозы. Целлюлоза имеет линейные макромолекулы, образует прочные волокна (хлопок, древесина) и при нитровании даёт нитроцеллюлозу.`
+        ],
+        reactionCond: `Двойственная реакция глюкозы и гидролиз сахарозы`,
+        reactionEq: `C₆H₁₂O₆ + Ag₂O —(t)→ C₆H₁₂O₇ (глюконовая к-та) + 2Ag↓   |   C₁₂H₂₂O₁₁ + H₂O —(H⁺, t)→ C₆H₁₂O₆ + C₆H₁₂O₆`,
+        calloutTitle: `Биохимически важные углеводы`,
+        calloutText: `Пятиуглеродные моносахариды рибоза (C₅H₁₀O₅) и дезоксирибоза (C₅H₁₀O₄) входят в состав нуклеиновых кислот РНК и ДНК.`,
+        check: {
+          q: `Почему глюкоза при комнатной температуре растворяет осадок Cu(OH)₂, образуя васильково-синий раствор?`,
+          opts: [`Из-за наличия альдегидной группы`, `Из-за наличия пяти гидроксильных групп (свойство многоатомного спирта)`, `Из-за гидролиза`, `Из-за образования соли`],
+          ans: 1,
+          exp: `Растворение Cu(OH)₂ без нагревания с образованием синего комплекса — качественная реакция на соседние –OH группы многоатомных спиртов.`
+        }
+      },
+      {
+        id: 'l16', ch: 4, par: '§§ 45–48',
+        title: `Амины, аминокислоты, белки и полимеры`,
+        summary: `Оснóвные свойства аминов, амфотерность аминокислот, пептидная связь, структура белков и реакции ВМС.`,
+        paragraphs: [
+          `Амины — производные аммиака (CH₃NH₂, (CH₃)₂NH, анилин C₆H₅NH₂). За счёт неподелённой электронной пары на атоме азота амины присоединяют протон H⁺ и проявляют оснóвные свойства (водный раствор метиламина имеет щелочную среду и окрашивает фенолфталеин в малиновый цвет).`,
+          `Аминокислоты содержат две функциональные группы: оснóвную –NH₂ и кислотную –COOH, поэтому являются амфотерными органическими соединениями (реагируют и со щелочами, и с кислотами). При межмолекулярной дегидратации (поликонденсации) аминокислоты образуют пептидные связи –CO–NH– и формируют полипептиды — белки.`,
+          `Высокомолекулярные соединения (полимеры) образуются двумя путями: полимеризацией (соединением непредельных мономеров без побочных продуктов, например полиэтилен) и поликонденсацией (с отщеплением низкомолекулярного продукта, например воды, при образовании белков, полиамидов, полиэфиров). Важнейшие биополимеры — белки и нуклеиновые кислоты (ДНК, РНК).`
+        ],
+        reactionCond: `Оснóвные свойства метиламина и образование дипептида`,
+        reactionEq: `CH₃NH₂ + H₂O ⇄ CH₃NH₃⁺ + OH⁻   |   H₂N–CH₂–COOH + H₂N–CH₂–COOH → H₂N–CH₂–CO–NH–CH₂–COOH + H₂O`,
+        calloutTitle: `Качественные реакции на белки и денатурация`,
+        calloutText: `При нагревании или действии кислот/солей тяжёлых металлов происходит разрушение пространственной структуры белка (денатурация). Биуретовая реакция с Cu(OH)₂ даёт фиолетовое окрашивание (на пептидную связь).`,
+        check: {
+          q: `Чем обусловлены оснóвные свойства метиламина CH₃NH₂?`,
+          opts: [`Наличием группы –OH`, `Неподелённой электронной парой у атома азота`, `Двойной связью`, `Кислородным мостиком`],
+          ans: 1,
+          exp: `Неподелённая пара электронов атома азота способна акцептировать катион водорода H⁺ по донорно-акцепторному механизму.`
+        }
+      }
+    ];
+
+    // =========================================================
+    // 2. PRESET MOLECULES (2D SVG + 3D THREE.JS)
+    // =========================================================
+    const MOLECULES = {
+      methane: {
+        name: `Метан · CH₄`, meta: `M = 16 г/моль · Гибридизация: sp³ · Угол: 109.5°`,
+        desc: `Простейший насыщенный углеводород. Четыре σ-связи направлены к вершинам тетраэдра.`,
+        atoms: [
+          { el: 'C', x: 0, y: 0, z: 0 },
+          { el: 'H', x: 1.09, y: 1.09, z: 1.09 },
+          { el: 'H', x: -1.09, y: -1.09, z: 1.09 },
+          { el: 'H', x: -1.09, y: 1.09, z: -1.09 },
+          { el: 'H', x: 1.09, y: -1.09, z: -1.09 }
+        ],
+        bonds: [[0,1,1],[0,2,1],[0,3,1],[0,4,1]],
+        svg2d: [
+          { t: 'H', x: 160, y: 40 }, { t: 'C', x: 160, y: 130 }, { t: 'H', x: 160, y: 220 },
+          { t: 'H', x: 70, y: 130 }, { t: 'H', x: 250, y: 130 }
+        ],
+        links2d: [[0,1,1],[1,2,1],[1,3,1],[1,4,1]]
+      },
+      ethane: {
+        name: `Этан · C₂H₆`, meta: `M = 30 г/моль · Гибридизация: sp³ · Угол: 109.5°`,
+        desc: `Второй представитель алканов. Вокруг одинарной σ-связи C–C возможно свободное вращение.`,
+        atoms: [
+          { el: 'C', x: -0.77, y: 0, z: 0 }, { el: 'C', x: 0.77, y: 0, z: 0 },
+          { el: 'H', x: -1.35, y: 0.95, z: 0 }, { el: 'H', x: -1.35, y: -0.48, z: 0.82 }, { el: 'H', x: -1.35, y: -0.48, z: -0.82 },
+          { el: 'H', x: 1.35, y: -0.95, z: 0 }, { el: 'H', x: 1.35, y: 0.48, z: 0.82 }, { el: 'H', x: 1.35, y: 0.48, z: -0.82 }
+        ],
+        bonds: [[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1],[1,6,1],[1,7,1]],
+        svg2d: [
+          { t: 'C', x: 120, y: 130 }, { t: 'C', x: 210, y: 130 },
+          { t: 'H', x: 120, y: 50 }, { t: 'H', x: 120, y: 210 }, { t: 'H', x: 45, y: 130 },
+          { t: 'H', x: 210, y: 50 }, { t: 'H', x: 210, y: 210 }, { t: 'H', x: 285, y: 130 }
+        ],
+        links2d: [[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1],[1,6,1],[1,7,1]]
+      },
+      ethene: {
+        name: `Этилен (этен) · C₂H₄`, meta: `M = 28 г/моль · Гибридизация: sp² · Угол: 120°`,
+        desc: `Плоская молекула с двойной связью (1σ + 1π). Свободное вращение вокруг C=C отсутствует.`,
+        atoms: [
+          { el: 'C', x: -0.67, y: 0, z: 0 }, { el: 'C', x: 0.67, y: 0, z: 0 },
+          { el: 'H', x: -1.35, y: 0.92, z: 0 }, { el: 'H', x: -1.35, y: -0.92, z: 0 },
+          { el: 'H', x: 1.35, y: 0.92, z: 0 }, { el: 'H', x: 1.35, y: -0.92, z: 0 }
+        ],
+        bonds: [[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]],
+        svg2d: [
+          { t: 'C', x: 120, y: 130 }, { t: 'C', x: 210, y: 130 },
+          { t: 'H', x: 60, y: 70 }, { t: 'H', x: 60, y: 190 },
+          { t: 'H', x: 270, y: 70 }, { t: 'H', x: 270, y: 190 }
+        ],
+        links2d: [[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]]
+      },
+      ethyne: {
+        name: `Ацетилен (этин) · C₂H₂`, meta: `M = 26 г/моль · Гибридизация: sp · Угол: 180°`,
+        desc: `Линейная молекула с тройной связью (1σ + 2π). Длина связи C≡C равна 0.120 нм.`,
+        atoms: [
+          { el: 'C', x: -0.60, y: 0, z: 0 }, { el: 'C', x: 0.60, y: 0, z: 0 },
+          { el: 'H', x: -1.75, y: 0, z: 0 }, { el: 'H', x: 1.75, y: 0, z: 0 }
+        ],
+        bonds: [[0,1,3],[0,2,1],[1,3,1]],
+        svg2d: [
+          { t: 'H', x: 50, y: 130 }, { t: 'C', x: 120, y: 130 }, { t: 'C', x: 210, y: 130 }, { t: 'H', x: 280, y: 130 }
+        ],
+        links2d: [[0,1,1],[1,2,3],[2,3,1]]
+      },
+      benzene: {
+        name: `Бензол · C₆H₆`, meta: `M = 78 г/моль · Гибридизация: sp² · Угол: 120°`,
+        desc: `Плоский правильный шестиугольник с единой делокализованной ароматической π-системой.`,
+        atoms: [
+          { el: 'C', x: 1.4, y: 0, z: 0 }, { el: 'C', x: 0.7, y: 1.21, z: 0 },
+          { el: 'C', x: -0.7, y: 1.21, z: 0 }, { el: 'C', x: -1.4, y: 0, z: 0 },
+          { el: 'C', x: -0.7, y: -1.21, z: 0 }, { el: 'C', x: 0.7, y: -1.21, z: 0 },
+          { el: 'H', x: 2.45, y: 0, z: 0 }, { el: 'H', x: 1.22, y: 2.12, z: 0 },
+          { el: 'H', x: -1.22, y: 2.12, z: 0 }, { el: 'H', x: -2.45, y: 0, z: 0 },
+          { el: 'H', x: -1.22, y: -2.12, z: 0 }, { el: 'H', x: 1.22, y: -2.12, z: 0 }
+        ],
+        bonds: [[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1],[0,6,1],[1,7,1],[2,8,1],[3,9,1],[4,10,1],[5,11,1]],
+        svg2d: [
+          { t: 'C', x: 215, y: 130 }, { t: 'C', x: 187, y: 82 }, { t: 'C', x: 133, y: 82 },
+          { t: 'C', x: 105, y: 130 }, { t: 'C', x: 133, y: 178 }, { t: 'C', x: 187, y: 178 },
+          { t: 'H', x: 265, y: 130 }, { t: 'H', x: 212, y: 40 }, { t: 'H', x: 108, y: 40 },
+          { t: 'H', x: 55, y: 130 }, { t: 'H', x: 108, y: 220 }, { t: 'H', x: 212, y: 220 }
+        ],
+        links2d: [[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1],[0,6,1],[1,7,1],[2,8,1],[3,9,1],[4,10,1],[5,11,1]]
+      },
+      ethanol: {
+        name: `Этанол · C₂H₅OH`, meta: `M = 46 г/моль · Одноатомный спирт · tкип = +78 °C`,
+        desc: `Полярная группа –OH обеспечивает образование межмолекулярных водородных связей.`,
+        atoms: [
+          { el: 'C', x: -1.1, y: -0.2, z: 0 }, { el: 'C', x: 0.35, y: 0.25, z: 0 },
+          { el: 'O', x: 1.35, y: -0.65, z: 0 }, { el: 'H', x: 2.2, y: -0.2, z: 0 },
+          { el: 'H', x: -1.7, y: 0.65, z: 0 }, { el: 'H', x: -1.35, y: -0.8, z: 0.85 }, { el: 'H', x: -1.35, y: -0.8, z: -0.85 },
+          { el: 'H', x: 0.5, y: 0.9, z: 0.85 }, { el: 'H', x: 0.5, y: 0.9, z: -0.85 }
+        ],
+        bonds: [[0,1,1],[1,2,1],[2,3,1],[0,4,1],[0,5,1],[0,6,1],[1,7,1],[1,8,1]],
+        svg2d: [
+          { t: 'C', x: 90, y: 130 }, { t: 'C', x: 170, y: 130 }, { t: 'O', x: 245, y: 130 }, { t: 'H', x: 295, y: 130 },
+          { t: 'H', x: 90, y: 60 }, { t: 'H', x: 90, y: 200 }, { t: 'H', x: 30, y: 130 },
+          { t: 'H', x: 170, y: 60 }, { t: 'H', x: 170, y: 200 }
+        ],
+        links2d: [[0,1,1],[1,2,1],[2,3,1],[0,4,1],[0,5,1],[0,6,1],[1,7,1],[1,8,1]]
+      },
+      ethanal: {
+        name: `Уксусный альдегид · CH₃CHO`, meta: `M = 44 г/моль · Альдегид · tкип = +21 °C`,
+        desc: `Содержит карбонильную группу C=O на конце цепи (sp²-углерод). Даёт реакцию «серебряного зеркала».`,
+        atoms: [
+          { el: 'C', x: -1.0, y: 0, z: 0 }, { el: 'C', x: 0.45, y: 0.25, z: 0 },
+          { el: 'O', x: 1.2, y: 1.25, z: 0 }, { el: 'H', x: 1.0, y: -0.7, z: 0 },
+          { el: 'H', x: -1.5, y: 0.9, z: 0 }, { el: 'H', x: -1.35, y: -0.5, z: 0.85 }, { el: 'H', x: -1.35, y: -0.5, z: -0.85 }
+        ],
+        bonds: [[0,1,1],[1,2,2],[1,3,1],[0,4,1],[0,5,1],[0,6,1]],
+        svg2d: [
+          { t: 'C', x: 105, y: 140 }, { t: 'C', x: 195, y: 140 }, { t: 'O', x: 245, y: 65 }, { t: 'H', x: 255, y: 205 },
+          { t: 'H', x: 105, y: 65 }, { t: 'H', x: 105, y: 215 }, { t: 'H', x: 40, y: 140 }
+        ],
+        links2d: [[0,1,1],[1,2,2],[1,3,1],[0,4,1],[0,5,1],[0,6,1]]
+      },
+      acetic: {
+        name: `Уксусная кислота · CH₃COOH`, meta: `M = 60 г/моль · Карбоновая кислота · tкип = +118 °C`,
+        desc: `Содержит карбоксильную группу –COOH. Образует прочные циклические димеры за счёт водородных связей.`,
+        atoms: [
+          { el: 'C', x: -1.1, y: 0, z: 0 }, { el: 'C', x: 0.35, y: 0.2, z: 0 },
+          { el: 'O', x: 0.95, y: 1.28, z: 0 }, { el: 'O', x: 1.1, y: -0.95, z: 0 }, { el: 'H', x: 2.0, y: -0.7, z: 0 },
+          { el: 'H', x: -1.6, y: 0.9, z: 0 }, { el: 'H', x: -1.45, y: -0.5, z: 0.85 }, { el: 'H', x: -1.45, y: -0.5, z: -0.85 }
+        ],
+        bonds: [[0,1,1],[1,2,2],[1,3,1],[3,4,1],[0,5,1],[0,6,1],[0,7,1]],
+        svg2d: [
+          { t: 'C', x: 95, y: 140 }, { t: 'C', x: 185, y: 140 }, { t: 'O', x: 225, y: 65 },
+          { t: 'O', x: 245, y: 195 }, { t: 'H', x: 300, y: 195 },
+          { t: 'H', x: 95, y: 65 }, { t: 'H', x: 95, y: 215 }, { t: 'H', x: 35, y: 140 }
+        ],
+        links2d: [[0,1,1],[1,2,2],[1,3,1],[3,4,1],[0,5,1],[0,6,1],[0,7,1]]
+      },
+      glycine: {
+        name: `Глицин · NH₂–CH₂–COOH`, meta: `M = 75 г/моль · Аминокислота (амфотерная)`,
+        desc: `Простейшая аминокислота, содержащая оснóвную группу –NH₂ и кислотную группу –COOH.`,
+        atoms: [
+          { el: 'N', x: -1.6, y: 0.3, z: 0 }, { el: 'C', x: -0.35, y: -0.25, z: 0 },
+          { el: 'C', x: 0.9, y: 0.4, z: 0 }, { el: 'O', x: 1.0, y: 1.6, z: 0 },
+          { el: 'O', x: 1.95, y: -0.4, z: 0 }, { el: 'H', x: 2.75, y: 0.1, z: 0 },
+          { el: 'H', x: -2.3, y: -0.3, z: 0.5 }, { el: 'H', x: -2.0, y: 1.1, z: -0.5 },
+          { el: 'H', x: -0.35, y: -1.1, z: 0.7 }, { el: 'H', x: -0.35, y: -1.1, z: -0.7 }
+        ],
+        bonds: [[0,1,1],[1,2,1],[2,3,2],[2,4,1],[4,5,1],[0,6,1],[0,7,1],[1,8,1],[1,9,1]],
+        svg2d: [
+          { t: 'N', x: 75, y: 130 }, { t: 'C', x: 155, y: 130 }, { t: 'C', x: 235, y: 130 },
+          { t: 'O', x: 255, y: 55 }, { t: 'O', x: 280, y: 195 }, { t: 'H', x: 315, y: 195 },
+          { t: 'H', x: 35, y: 95 }, { t: 'H', x: 35, y: 165 },
+          { t: 'H', x: 155, y: 60 }, { t: 'H', x: 155, y: 200 }
+        ],
+        links2d: [[0,1,1],[1,2,1],[2,3,2],[2,4,1],[4,5,1],[0,6,1],[0,7,1],[1,8,1],[1,9,1]]
+      }
+    };
+
+    // =========================================================
+    // 3. REACTIONS SIMULATOR DATA
+    // =========================================================
+    const REACTIONS = {
+      alkane_sub: {
+        eq: `CH₄ + Cl₂  —(hν, свет)→  CH₃Cl + HCl`,
+        type: `Радикальное замещение (S_R)`,
+        steps: [
+          { title: `Исходные вещества: CH₄ + Cl₂`, desc: `Молекула метана (все связи σ) и молекула хлора в темноте не взаимодействуют.`, mode: 'init' },
+          { title: `Разрыв связей под действием света (hν)`, desc: `Под действием квантов света молекула Cl₂ распадается на радикалы Cl•; один атом H в CH₄ отрывается.`, mode: 'mid' },
+          { title: `Продукты: хлорметан CH₃Cl и HCl`, desc: `Атом хлора занимает место водорода. Далее возможно последовательное замещение до CCl₄.`, mode: 'end' }
+        ],
+        effect: `Механизм: замещение. Реакция идёт ступенчато на свету; в темноте не протекает.`
+      },
+      alkene_br: {
+        eq: `CH₂=CH₂ + Br₂ (водн.)  →  CH₂Br–CH₂Br`,
+        type: `Присоединение (качественная реакция)`,
+        steps: [
+          { title: `Этилен + бурая бромная вода (Br₂)`, desc: `Двойная связь содержит легко поляризуемую π-связь; бромная вода имеет красно-бурый цвет.`, mode: 'init' },
+          { title: `Раскрытие π-связи C=C`, desc: `Более слабая π-связь разрывается, а σ-скелет сохраняется. Молекула Br₂ расщепляется.`, mode: 'mid' },
+          { title: `1,2-дибромэтан (бесцветный раствор)`, desc: `Оба атома брома присоединяются к соседним атомам углерода. Раствор мгновенно обесцвечивается.`, mode: 'end' }
+        ],
+        effect: `Качественный признак: быстрое обесцвечивание красно-бурой бромной воды при обычных условиях.`
+      },
+      alkene_h2o: {
+        eq: `CH₂=CH₂ + H–OH  —(H₂SO₄, t)→  CH₃–CH₂–OH`,
+        type: `Гидратация (присоединение воды)`,
+        steps: [
+          { title: `Этилен + избыток воды (катализатор H₂SO₄)`, desc: `В присутствии серной кислоты при нагревании молекула воды активируется.`, mode: 'init' },
+          { title: `Разрыв π-связи и присоединение H⁺ и OH⁻`, desc: `К одному атому углерода присоединяется водород, к другому — гидроксильная группа –OH.`, mode: 'mid' },
+          { title: `Этиловый спирт (этанол) C₂H₅OH`, desc: `Углерод переходит из sp²- в sp³-гибридизацию. Промышленный способ получения этанола.`, mode: 'end' }
+        ],
+        effect: `Гидратация алкенов обратима: избыток воды сдвигает равновесие в сторону спирта.`
+      },
+      alc_dehyd: {
+        eq: `CH₃–CH₂–OH  —(H₂SO₄ конц., t > 140 °C)→  CH₂=CH₂↑ + H₂O`,
+        type: `Внутримолекулярная дегидратация (отщепление)`,
+        steps: [
+          { title: `Этанол + концентрированная H₂SO₄`, desc: `В отличие от гидратации используется концентрированная кислота без избытка воды и высокая температура (> 140 °C).`, mode: 'init' },
+          { title: `Отщепление –OH и атома H от соседних C`, desc: `Серная кислота отнимает воду от молекулы спирта.`, mode: 'mid' },
+          { title: `Этилен C₂H₄ + H₂O`, desc: `Замыкается вторая (π) связь между атомами углерода; выделяется газообразный этилен.`, mode: 'end' }
+        ],
+        effect: `Лабораторный способ получения этилена (Практическая работа 1). Газ обесцвечивает KMnO₄ и бромную воду.`
+      },
+      alc_ox: {
+        eq: `CH₃–CH₂–OH + CuO  —(t)→  CH₃–CHO + Cu + H₂O`,
+        type: `Неполное окисление первичного спирта`,
+        steps: [
+          { title: `Этанол + прокалённая медная проволока (чёрный CuO)`, desc: `При прокаливании меди в пламени образуется чёрный налёт CuO.`, mode: 'init' },
+          { title: `Отщепление двух атомов водорода от –CH₂OH`, desc: `Оксид меди(II) окисляет спирт, забирая два атома H с образованием воды.`, mode: 'mid' },
+          { title: `Уксусный альдегид + блестящая медь Cu`, desc: `Проволока вновь становится блестящей розово-красной, ощущается характерный запах альдегида.`, mode: 'end' }
+        ],
+        effect: `Чёрный налёт CuO исчезает, медная проволока становится блестящей, образуется CH₃CHO.`
+      },
+      ald_ag: {
+        eq: `CH₃–CHO + Ag₂O  —(NH₃·H₂O, t)→  CH₃–COOH + 2Ag↓`,
+        type: `Окисление (реакция «серебряного зеркала»)`,
+        steps: [
+          { title: `Альдегид + аммиачный раствор оксида серебра`, desc: `Альдегидная группа (степень окисления C⁺¹) легко отдаёт электроны.`, mode: 'init' },
+          { title: `Перенос кислорода к альдегидной группе`, desc: `При лёгком нагревании Ag⁺ восстанавливается до металлического серебра Ag⁰.`, mode: 'mid' },
+          { title: `Уксусная кислота + серебряный налёт на стенках`, desc: `Металлическое серебро оседает ровным зеркальным слоем на стенках пробирки.`, mode: 'end' }
+        ],
+        effect: `Качественная реакция на альдегидную группу (также её дают муравьиная кислота и глюкоза).`
+      },
+      ald_cu: {
+        eq: `CH₃–CHO + 2Cu(OH)₂  —(t)→  CH₃–COOH + Cu₂O↓ + 2H₂O`,
+        type: `Окисление альдегидов гидроксидом меди(II)`,
+        steps: [
+          { title: `Альдегид + голубой осадок Cu(OH)₂`, desc: `Сначала смешивают CuSO₄ и NaOH — выпадает голубой студенистый осадок Cu(OH)₂.`, mode: 'init' },
+          { title: `Нагревание смеси (промежуточный жёлтый CuOH)`, desc: `При нагревании голубой осадок быстро желтеет, так как медь(II) восстанавливается до меди(I).`, mode: 'mid' },
+          { title: `Кирпично-красный осадок Cu₂O + уксусная кислота`, desc: `При дальнейшем нагревании выпадает яркий красный осадок оксида меди(I).`, mode: 'end' }
+        ],
+        effect: `Голубой осадок → жёлтый → красный осадок Cu₂O. Качественный тест на альдегид.`
+      },
+      gly_cu: {
+        eq: `Глицерин + Cu(OH)₂  —(20 °C)→  Глицерат меди(II) [раствор]`,
+        type: `Качественная реакция на многоатомные спирты`,
+        steps: [
+          { title: `Свежеосаждённый голубой осадок Cu(OH)₂`, desc: `Получают в пробирке из CuSO₄ и щёлочи NaOH без нагревания.`, mode: 'init' },
+          { title: `Добавление раствора глицерина`, desc: `Соседние гидроксильные группы –OH хелатируют ион Cu²⁺.`, mode: 'mid' },
+          { title: `Прозрачный васильково-синий раствор`, desc: `Осадок Cu(OH)₂ полностью растворяется с образованием ярко-синего комплекса.`, mode: 'end' }
+        ],
+        effect: `Растворение голубого осадка и образование васильково-синего раствора без нагревания (также у этиленгликоля и глюкозы).`
+      }
+    };
+
+    // =========================================================
+    // 4. QUIZZES & FLASHCARDS DATA
+    // =========================================================
+    const QUIZZES = [
+      { id: 'q1', ch: 1, q: `Сколько валентных электронов и орбиталей на внешнем уровне атома углерода?`, opts: [`2 электрона и 4 орбитали`, `4 электрона и 4 орбитали`, `4 электрона и 3 орбитали`, `6 электронов и 4 орбитали`], ans: 1, exp: `Второй уровень содержит одну 2s и три 2p орбитали (всего 4) и 4 валентных электрона — уровень заполнен ровно наполовину.` },
+      { id: 'q2', ch: 1, q: `Кто сформулировал теорию химического строения органических соединений?`, opts: [`Д. И. Менделеев`, `А. М. Бутлеров`, `М. Г. Кучеров`, `В. В. Марковников`], ans: 1, exp: `А. М. Бутлеров в 1861 г. обосновал зависимость свойств веществ от порядка соединения атомов в молекуле.` },
+      { id: 'q3', ch: 1, q: `Какая связь образуется при боковом перекрывании негибридных p-орбиталей?`, opts: [`σ-связь`, `π-связь`, `Водородная связь`, `Ионная связь`], ans: 1, exp: `Боковое перекрывание p-орбиталей по обе стороны от оси связи образует π-связь.` },
+      { id: 'q4', ch: 1, q: `Сколько σ- и π-связей в молекуле этилена C₂H₄?`, opts: [`4σ и 1π`, `5σ и 1π`, `6σ и 0π`, `3σ и 2π`], ans: 1, exp: `Четыре связи C–H (4σ) + одна σ-связь и одна π-связь в двойной связи C=C = итого 5σ и 1π.` },
+      { id: 'q5', ch: 1, q: `Какова валентность углерода практически во всех органических соединениях?`, opts: [`II`, `III`, `IV`, `VI`], ans: 2, exp: `В возбуждённом состоянии C* имеет 4 неспаренных электрона и образует 4 ковалентные связи.` },
+
+      { id: 'q6', ch: 2, q: `Какова общая формула гомологического ряда алканов?`, opts: [`CₙH₂ₙ`, `CₙH₂ₙ₊₂`, `CₙH₂ₙ₋₂`, `CₙH₂ₙ₋₆`], ans: 1, exp: `Все насыщенные ациклические углеводороды (алканы) имеют формулу CₙH₂ₙ₊₂.` },
+      { id: 'q7', ch: 2, q: `Какое вещество является межклассовым изомером для бутина-1 (C₄H₆)?`, opts: [`Бутан`, `Бутен-1`, `Бутадиен-1,3`, `Бензол`], ans: 2, exp: `Алкины и алкадиены имеют одинаковую общую формулу CₙH₂ₙ₋₂ и являются межклассовыми изомерами.` },
+      { id: 'q8', ch: 2, q: `При каком типе гибридизации молекула имеет линейное строение и угол 180°?`, opts: [`sp³`, `sp²`, `sp`, `Негибридное`], ans: 2, exp: `sp-гибридизация в алкинах (ацетилен) даёт две гибридные орбитали под углом 180°.` },
+      { id: 'q9', ch: 2, q: `Каким реактивом можно отличить этилен от этана?`, opts: [`Раствором NaOH`, `Бромной водой или раствором KMnO₄`, `Раствором NaCl`, `Медной проволокой`], ans: 1, exp: `Непредельный этилен обесцвечивает бромную воду и раствор KMnO₄, а предельный этан — нет.` },
+      { id: 'q10', ch: 2, q: `Зачем проводят вторичную переработку нефти (крекинг и риформинг)?`, opts: [`Для снижения температуры кипения воды`, `Для увеличения выхода бензина и повышения его октанового числа`, `Для получения этиленгликоля`, `Для удаления углерода`], ans: 1, exp: `Прямогонный бензин имеет низкое октановое число (< 65) и малый выход; крекинг и риформинг решают обе задачи.` },
+
+      { id: 'q11', ch: 3, q: `Какая качественная реакция характерна для многоатомных спиртов (этиленгликоля, глицерина)?`, opts: [`С Ag₂O (серебряное зеркало)`, `С Cu(OH)₂ без нагревания — васильково-синий раствор`, `С иодом — синее окрашивание`, `С NaOH с выделением газа`], ans: 1, exp: `Многоатомные спирты растворяют осадок Cu(OH)₂ при обычных условиях, давая ярко-синий комплекс.` },
+      { id: 'q12', ch: 3, q: `Какое вещество реагирует и с металлическим натрием Na, и со щёлочью NaOH?`, opts: [`Этанол`, `Фенол`, `Метан`, `Этилен`], ans: 1, exp: `Влияние бензольного кольца усиливает кислотность группы –OH, поэтому фенол (в отличие от спиртов) реагирует со щелочами.` },
+      { id: 'q13', ch: 3, q: `Что образуется при окислении уксусного альдегида аммиачным раствором Ag₂O?`, opts: [`Этанол и серебро`, `Уксусная кислота и металлическое серебро`, `Ацетилен и вода`, `Диэтиловый эфир`], ans: 1, exp: `Альдегидная группа окисляется до карбоксильной (образуется CH₃COOH), а серебро выпадает в виде зеркального налёта.` },
+      { id: 'q14', ch: 3, q: `Как называется реакция получения сложного эфира из карбоновой кислоты и спирта?`, opts: [`Гидратация`, `Этерификация`, `Крекинг`, `Омыление`], ans: 1, exp: `Образование сложного эфира из кислоты и спирта в присутствии H₂SO₄ называется реакцией этерификации.` },
+      { id: 'q15', ch: 3, q: `Какие функциональные группы содержатся в открытой форме молекулы глюкозы?`, opts: [`Одна карбоксильная и пять спиртовых`, `Одна альдегидная и пять гидроксильных`, `Две аминогруппы`, `Только кетонная группа`], ans: 1, exp: `Глюкоза — альдегидоспирт: C₆H₁₂O₆ имеет 1 группу –CHO и 5 групп –OH.` },
+      { id: 'q16', ch: 3, q: `Какой реактив используют для обнаружения крахмала?`, opts: [`Раствор иода`, `Бромную воду`, `Щёлочь`, `Фенолфталеин`], ans: 0, exp: `Крахмал даёт характерное интенсивное синее окрашивание со спиртовым раствором иода.` },
+
+      { id: 'q17', ch: 4, q: `Какую среду имеет водный раствор метиламина CH₃NH₂?`, opts: [`Кислую`, `Нейтральную`, `Щелочную`, `Амфотерную`], ans: 2, exp: `CH₃NH₂ + H₂O ⇄ CH₃NH₃⁺ + OH⁻; избыток гидроксид-ионов создаёт щелочную среду.` },
+      { id: 'q18', ch: 4, q: `Какие группы определяют амфотерные свойства аминокислот?`, opts: [`–OH и –CHO`, `–NH₂ (оснóвная) и –COOH (кислотная)`, `–NO₂ и –OH`, `–SH и –COOH`], ans: 1, exp: `Наличие оснóвной аминогруппы и кислотной карбоксильной группы позволяет аминокислотам реагировать и с кислотами, и со щелочами.` },
+      { id: 'q19', ch: 4, q: `Какой связью соединены остатки аминокислот в молекулах белков?`, opts: [`Водородной`, `Пептидной (–CO–NH–)`, `Эфирной`, `Гликозидной`], ans: 1, exp: `При межмолекулярной дегидратации –COOH одной и –NH₂ другой аминокислоты образуется пептидная связь.` },
+      { id: 'q20', ch: 4, q: `Чем поликонденсация отличается от полимеризации?`, opts: [`Идёт только при 0 °C`, `Сопровождается выделением низкомолекулярного побочного продукта (например, воды)`, `Идёт без разрыва или взаимодействия групп`, `Не образует макромолекул`], ans: 1, exp: `При полимеризации состав полимера совпадает с мономером, а при поликонденсации отщепляется H₂O (или HCl и т.д.).` }
+    ];
+
+    const FLASHCARDS = [
+      { id: 'fc1', ch: 1, term: `Органическая химия`, def: `Химия соединений углерода («химия живого»), изучающая их строение, свойства, превращения и роль в живых организмах.` },
+      { id: 'fc2', ch: 1, term: `σ-Связь (сигма-связь)`, def: `Ковалентная связь, образующаяся при осевом перекрывании орбиталей вдоль линии, соединяющей центры ядер атомов.` },
+      { id: 'fc3', ch: 1, term: `π-Связь (пи-связь)`, def: `Ковалентная связь, возникающая при боковом перекрывании негибридных p-орбиталей по обе стороны от оси связи.` },
+      { id: 'fc4', ch: 1, term: `Структурные изомеры`, def: `Соединения с одинаковой молекулярной формулой, но разным порядком соединения атомов (разной структурной формулой) и разными свойствами.` },
+      { id: 'fc5', ch: 1, term: `sp³-Гибридизация`, def: `Смешение одной 2s- и трёх 2p-орбиталей углерода с образованием четырёх одинаковых гибридных орбиталей под углом 109.5° (тетраэдр).` },
+      { id: 'fc6', ch: 1, term: `Возбуждённое состояние C*`, def: `Состояние атома углерода (1s² 2s¹ 2p³) с четырьмя неспаренными электронами, обеспечивающее образование четырёх ковалентных связей.` },
+
+      { id: 'fc7', ch: 2, term: `Гомологический ряд`, def: `Ряд органических соединений одного класса с аналогичным строением и свойствами, отличающихся на гомологическую разность –CH₂–.` },
+      { id: 'fc8', ch: 2, term: `Насыщенные углеводороды`, def: `Углеводороды (алканы CₙH₂ₙ₊₂), в молекулах которых атомы углерода соединены только одинарными σ-связями.` },
+      { id: 'fc9', ch: 2, term: `sp²-Гибридизация`, def: `Смешение одной s- и двух p-орбиталей (угол 120°, плоский треугольник); одна p-орбиталь остаётся негибридной для π-связи.` },
+      { id: 'fc10', ch: 2, term: `Гидратация`, def: `Реакция присоединения воды к органическому веществу (например, этилен + H₂O → этанол в присутствии H₂SO₄).` },
+      { id: 'fc11', ch: 2, term: `Фракция нефти`, def: `Смесь углеводородов, собранная в процессе перегонки нефти в определённом интервале температур (например, бензиновая 40–200 °C).` },
+      { id: 'fc12', ch: 2, term: `Крекинг`, def: `Процесс вторичной переработки нефти, заключающийся в расщеплении тяжёлых длинноцепочечных углеводородов в лёгкие алканы и алкены.` },
+
+      { id: 'fc13', ch: 3, term: `Функциональная группа`, def: `Атом или группа атомов, обусловливающая характерные химические свойства данного класса соединений (–OH, –CHO, –COOH, –NH₂).` },
+      { id: 'fc14', ch: 3, term: `Водородная связь`, def: `Сильное межмолекулярное электростатическое взаимодействие между частично положительным H (связанным с O или N) и частично отрицательным O/N другой молекулы.` },
+      { id: 'fc15', ch: 3, term: `Дегидратация`, def: `Реакция отщепления воды от молекулы органического вещества (например, этанол при t > 140 °C с конц. H₂SO₄ → этилен + H₂O).` },
+      { id: 'fc16', ch: 3, term: `Реакция «серебряного зеркала»`, def: `Качественная реакция на альдегидную группу с аммиачным раствором Ag₂O, при которой на стекле оседает зеркальный слой серебра.` },
+      { id: 'fc17', ch: 3, term: `Этерификация`, def: `Обратимая реакция взаимодействия карбоновой кислоты со спиртом (кат. H₂SO₄) с образованием сложного эфира и воды.` },
+      { id: 'fc18', ch: 3, term: `Жиры`, def: `Сложные эфиры трёхатомного спирта глицерина и высших карбоновых кислот (триглицериды).` },
+      { id: 'fc19', ch: 3, term: `Омыление`, def: `Щелочной гидролиз жиров, в результате которого образуются глицерин и соли высших жирных кислот (мыла).` },
+      { id: 'fc20', ch: 3, term: `Моносахариды`, def: `Простейшие углеводы (глюкоза, фруктоза, рибоза), которые не подвергаются гидролизу до более простых сахаров.` },
+
+      { id: 'fc21', ch: 4, term: `Амины`, def: `Органические производные аммиака NH₃, в которых один, два или три атома водорода замещены углеводородными радикалами; проявляют оснóвные свойства.` },
+      { id: 'fc22', ch: 4, term: `Аминокислоты`, def: `Амфотерные органические соединения, содержащие в молекуле одновременно оснóвную аминогруппу (–NH₂) и кислотную карбоксильную (–COOH).` },
+      { id: 'fc23', ch: 4, term: `Пептидная связь`, def: `Амидная связь –CO–NH–, связывающая остатки аминокислот в молекулах пептидов и белков.` },
+      { id: 'fc24', ch: 4, term: `Поликонденсация`, def: `Реакция образования высокомолекулярного соединения из мономеров, сопровождающаяся выделением низкомолекулярного побочного продукта (воды).` }
+    ];
+
+    // =========================================================
+    // 5. STATE MANAGEMENT (GEMINI NOTEBOOK SHIM API)
+    // =========================================================
+    let appState = {
+      completedLessons: [],
+      lastLessonId: 'l1',
+      activeView: 'course',
+      activeLab: 'mol',
+      quizAnswers: {},
+      masteredCards: [],
+      lessonChecks: {}
+    };
+
+    async function loadSavedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = {
+              completedLessons: Array.isArray(saved.completedLessons) ? saved.completedLessons : [],
+              lastLessonId: saved.lastLessonId || 'l1',
+              activeView: saved.activeView || 'course',
+              activeLab: saved.activeLab || 'mol',
+              quizAnswers: saved.quizAnswers && typeof saved.quizAnswers === 'object' ? saved.quizAnswers : {},
+              masteredCards: Array.isArray(saved.masteredCards) ? saved.masteredCards : [],
+              lessonChecks: saved.lessonChecks && typeof saved.lessonChecks === 'object' ? saved.lessonChecks : {}
+            };
+          }
+        }
+      } catch (e) {
+        // Fallback silently to default state
+      }
+    }
+
+    async function persistState(message) {
+      updateKPIs();
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+        if (message) showBanner(message, 'success');
+      } catch (e) {
+        showBanner(`Не удалось сохранить состояние в профиле.`, 'error');
+      }
+    }
+
+    function showBanner(text, type) {
+      const el = document.getElementById('save-status-banner');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'feedback-banner' + (type === 'success' ? ' is-success' : type === 'error' ? ' is-error' : '');
+      clearTimeout(showBanner._timer);
+      showBanner._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    function updateKPIs() {
+      const doneCount = appState.completedLessons.length;
+      const totalLessons = LESSONS.length;
+      const pct = Math.round((doneCount / totalLessons) * 100);
+
+      const kpiL = document.getElementById('kpi-lessons');
+      const kpiBar = document.getElementById('kpi-lessons-bar');
+      const kpiPct = document.getElementById('kpi-lessons-pct');
+      if (kpiL) kpiL.textContent = `${doneCount} / ${totalLessons}`;
+      if (kpiBar) kpiBar.style.width = `${pct}%`;
+      if (kpiPct) kpiPct.textContent = `${pct}% курса изучено`;
+
+      const lastObj = LESSONS.find(l => l.id === appState.lastLessonId) || LESSONS[0];
+      const kpiLast = document.getElementById('kpi-last-lesson');
+      if (kpiLast && lastObj) {
+        kpiLast.textContent = `${lastObj.par}: ${lastObj.title}`;
+      }
+
+      let correctCount = 0;
+      QUIZZES.forEach(q => {
+        if (appState.quizAnswers[q.id] === q.ans) correctCount++;
+      });
+      const kpiQ = document.getElementById('kpi-quiz');
+      const kpiQN = document.getElementById('kpi-quiz-note');
+      const qBig = document.getElementById('quiz-score-big');
+      const answeredCount = Object.keys(appState.quizAnswers).length;
+      if (kpiQ) kpiQ.textContent = `${correctCount} / ${QUIZZES.length}`;
+      if (qBig) qBig.textContent = `${correctCount} / ${QUIZZES.length}`;
+      if (kpiQN) kpiQN.textContent = answeredCount > 0 ? `Отвечено на ${answeredCount} из ${QUIZZES.length}` : `Пройдите тесты по главам 1–4`;
+
+      const kpiC = document.getElementById('kpi-cards');
+      const cardsM = document.getElementById('cards-mastered-count');
+      if (kpiC) kpiC.textContent = `${appState.masteredCards.length} / ${FLASHCARDS.length}`;
+      if (cardsM) cardsM.textContent = `${appState.masteredCards.length} / ${FLASHCARDS.length}`;
+    }
+
+    // =========================================================
+    // 6. NAVIGATION, SEARCH, EXPORT & RESET
+    // =========================================================
+    let currentChapterFilter = 'all';
+    let searchQuery = '';
+
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      ['course', 'lab', 'quiz', 'cards'].forEach(v => {
+        const panel = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        if (panel) panel.classList.toggle('hidden', v !== viewName);
+        if (tab) tab.classList.toggle('active', v === viewName);
+      });
+      if (viewName === 'lab') {
+        initLabIfNeeded();
+      }
+      persistState();
+    }
+
+    function continueLearning() {
+      switchView('course');
+      openLesson(appState.lastLessonId || 'l1');
+      const reader = document.getElementById('lesson-reader');
+      if (reader) reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleSearch(val) {
+      searchQuery = (val || '').trim().toLowerCase();
+      renderLessonTOC();
+      if (searchQuery) {
+        const match = LESSONS.find(l =>
+          l.title.toLowerCase().includes(searchQuery) ||
+          l.summary.toLowerCase().includes(searchQuery) ||
+          l.paragraphs.some(p => p.toLowerCase().includes(searchQuery))
+        );
+        if (match && appState.activeView === 'course') {
+          openLesson(match.id, true);
+        }
+      }
+    }
+
+    function filterChapter(chVal) {
+      currentChapterFilter = chVal;
+      renderLessonTOC();
+    }
+
+    function exportProgress() {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        course: `Химия 10 класс (Т. А. Колевич)`,
+        state: appState
+      }, null, 2);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'chemistry10_progress.json'
+        });
+        showBanner(`Файл прогресса chemistry10_progress.json подготовлен к скачиванию.`, 'success');
+      } else {
+        showBanner(`Прогресс: пройдено ${appState.completedLessons.length} из ${LESSONS.length} уроков.`, 'success');
+      }
+    }
+
+    function resetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Подтвердить сброс?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Сбросить прогресс`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Сбросить прогресс`;
+      appState.completedLessons = [];
+      appState.lastLessonId = 'l1';
+      appState.quizAnswers = {};
+      appState.masteredCards = [];
+      appState.lessonChecks = {};
+      renderLessonTOC();
+      openLesson('l1');
+      renderQuizzes();
+      renderFlashcard();
+      persistState(`Учебный прогресс сброшен.`);
+    }
+
+    // =========================================================
+    // 7. COURSE TOC & LESSON READER
+    // =========================================================
+    const CHAPTER_TITLES = {
+      1: `Глава 1 · Введение (§§ 1–5)`,
+      2: `Глава 2 · Углеводороды (§§ 6–21)`,
+      3: `Глава 3 · Кислородсодержащие (§§ 22–44)`,
+      4: `Глава 4 · Азотсодержащие и ВМС (§§ 45–48)`
+    };
+
+    function renderLessonTOC() {
+      const host = document.getElementById('lesson-toc');
+      if (!host) return;
+      let html = '';
+      [1, 2, 3, 4].forEach(ch => {
+        if (currentChapterFilter !== 'all' && Number(currentChapterFilter) !== ch) return;
+        const items = LESSONS.filter(l => {
+          if (l.ch !== ch) return false;
+          if (!searchQuery) return true;
+          return (
+            l.title.toLowerCase().includes(searchQuery) ||
+            l.summary.toLowerCase().includes(searchQuery) ||
+            l.par.toLowerCase().includes(searchQuery) ||
+            l.paragraphs.some(p => p.toLowerCase().includes(searchQuery))
+          );
+        });
+        if (items.length === 0) return;
+        const doneInCh = items.filter(l => appState.completedLessons.includes(l.id)).length;
+        html += `<div class="chapter-group">
+          <div class="chapter-heading">
+            <span>${CHAPTER_TITLES[ch]}</span>
+            <span>${doneInCh}/${items.length}</span>
+          </div>`;
+        items.forEach(l => {
+          const isActive = appState.lastLessonId === l.id;
+          const isDone = appState.completedLessons.includes(l.id);
+          html += `<button type="button" class="lesson-nav-btn${isActive ? ' active' : ''}" onclick="openLesson('${l.id}')">
+            <span class="lesson-idx">${l.par}</span>
+            <span>${l.title}</span>
+            <span class="status-dot${isDone ? ' done' : ''}" title="${isDone ? 'Изучено' : 'Не отмечено'}"></span>
+          </button>`;
+        });
+        html += `</div>`;
+      });
+      host.innerHTML = html || `<p class="kpi-note">Ничего не найдено по запросу «${searchQuery}».</p>`;
+    }
+
+    function openLesson(lessonId, skipPersist) {
+      const idx = LESSONS.findIndex(l => l.id === lessonId);
+      const lesson = idx >= 0 ? LESSONS[idx] : LESSONS[0];
+      appState.lastLessonId = lesson.id;
+      renderLessonTOC();
+
+      const host = document.getElementById('lesson-reader');
+      if (!host) return;
+      const isDone = appState.completedLessons.includes(lesson.id);
+      const prevLesson = idx > 0 ? LESSONS[idx - 1] : null;
+      const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+      const userCheck = appState.lessonChecks[lesson.id];
+
+      const parasHtml = lesson.paragraphs.map(p => `<p>${p}</p>`).join('');
+      const optsHtml = lesson.check.opts.map((opt, oIdx) => {
+        let cls = 'option-btn';
+        if (userCheck !== undefined) {
+          if (oIdx === lesson.check.ans) cls += ' is-correct';
+          else if (oIdx === userCheck) cls += ' is-wrong';
+        }
+        return `<button type="button" class="${cls}" onclick="answerLessonCheck('${lesson.id}', ${oIdx})">
+          <span>${opt}</span>
+          <span class="mono-label">${userCheck !== undefined && oIdx === lesson.check.ans ? 'ВЕРНО' : ''}</span>
+        </button>`;
+      }).join('');
+
+      host.innerHTML = `
+        <div class="lesson-header">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div class="btn-group">
+              <span class="tag">${CHAPTER_TITLES[lesson.ch]}</span>
+              <span class="tag">${lesson.par}</span>
+              ${isDone ? `<span class="tag tag-done">Урок пройден</span>` : ''}
+            </div>
+            <span class="mono-label">Урок ${idx + 1} из ${LESSONS.length}</span>
+          </div>
+          <h2 class="lesson-title">${lesson.title}</h2>
+          <p class="masthead-sub">${lesson.summary}</p>
+        </div>
+
+        <div class="lesson-body">
+          ${parasHtml}
+          <div class="reaction-box">
+            <span class="reaction-cond">${lesson.reactionCond}</span>
+            <strong>${lesson.reactionEq}</strong>
+          </div>
+          <div class="callout is-qualitative">
+            <span class="callout-title">${lesson.calloutTitle}</span>
+            <p style="margin:0;">${lesson.calloutText}</p>
+          </div>
+
+          <div class="mini-check">
+            <span class="mono-label">Быстрая самопроверка по уроку</span>
+            <strong>${lesson.check.q}</strong>
+            <div style="display:grid; gap:var(--space-xs);">${optsHtml}</div>
+            ${userCheck !== undefined ? `<p class="kpi-note" style="margin-top:var(--space-xs); color:var(--on-surface);">${lesson.check.exp}</p>` : ''}
+          </div>
+        </div>
+
+        <div style="border-top: var(--rule); padding-top: var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+          <div class="btn-group">
+            <button type="button" class="btn ${isDone ? 'btn-secondary' : 'btn-primary'}" onclick="toggleLessonDone('${lesson.id}')">
+              ${isDone ? 'Снять отметку о прохождении' : 'Отметить урок пройденным'}
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="switchView('lab')">Открыть в 3D-лаборатории</button>
+          </div>
+          <div class="btn-group">
+            ${prevLesson ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openLesson('${prevLesson.id}')">← ${prevLesson.par}</button>` : ''}
+            ${nextLesson ? `<button type="button" class="btn btn-primary btn-sm" onclick="openLesson('${nextLesson.id}')">Далее: ${nextLesson.par} →</button>` : ''}
+          </div>
+        </div>
+      `;
+      if (!skipPersist) persistState();
+    }
+
+    function toggleLessonDone(lessonId) {
+      const exists = appState.completedLessons.includes(lessonId);
+      if (exists) {
+        appState.completedLessons = appState.completedLessons.filter(id => id !== lessonId);
+      } else {
+        appState.completedLessons.push(lessonId);
+      }
+      openLesson(lessonId, true);
+      persistState(exists ? `Отметка снята.` : `Урок отмечен как пройденный!`);
+    }
+
+    function answerLessonCheck(lessonId, optIdx) {
+      appState.lessonChecks[lessonId] = optIdx;
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      if (lesson && optIdx === lesson.check.ans && !appState.completedLessons.includes(lessonId)) {
+        appState.completedLessons.push(lessonId);
+      }
+      openLesson(lessonId, true);
+      persistState(lesson && optIdx === lesson.check.ans ? `Верно! Прогресс урока сохранён.` : `Проверьте объяснение под вопросом.`);
+    }
+
+    // =========================================================
+    // 8. INTERACTIVE CHEMISTRY LABS (2D/3D, HYB, RXN, ISO)
+    // =========================================================
+    let labInitialized = false;
+    let threeScene, threeCamera, threeRenderer, molGroup;
+    let useCanvas3DFallback = false;
+    let fallbackCanvas = null;
+    let fallbackRot = { x: 0.35, y: 0.45 };
+    let current3DMol = null;
+    let autoRotate = true;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let threeAnimId = null;
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#161616';
+    }
+
+    function switchLab(labName) {
+      appState.activeLab = labName;
+      ['mol', 'hyb', 'rxn', 'iso'].forEach(k => {
+        const panel = document.getElementById(`lab-${k}`);
+        const btn = document.getElementById(`lab-btn-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== labName);
+        if (btn) btn.classList.toggle('active', k === labName);
+      });
+      if (labName === 'mol') {
+        setTimeout(() => { resizeThree(); }, 40);
+      } else if (labName === 'hyb') {
+        renderHybridization();
+      } else if (labName === 'rxn') {
+        selectReaction(document.getElementById('rxn-select')?.value || 'alkane_sub');
+      } else if (labName === 'iso') {
+        renderIsomerPair(document.getElementById('iso-pair')?.value || 'c4h10');
+        renderDensity(document.getElementById('density-mol')?.value || 'methanol');
+      }
+    }
+
+    function initLabIfNeeded() {
+      if (!labInitialized) {
+        labInitialized = true;
+        initThreeViewer();
+        loadPresetMolecule('methane');
+        renderHybridization();
+        selectReaction('alkane_sub');
+        renderIsomerPair('c4h10');
+        renderDensity('methanol');
+      }
+      switchLab(appState.activeLab || 'mol');
+    }
+
+    function initThreeViewer() {
+      const container = document.getElementById('mol-3d-container');
+      if (!container) return;
+      const w = container.clientWidth || 420;
+      const h = container.clientHeight || 360;
+
+      let webglOk = false;
+      if (typeof THREE !== 'undefined') {
+        try {
+          threeScene = new THREE.Scene();
+          threeScene.background = new THREE.Color(getToken('--stage-bg'));
+
+          threeCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+          threeCamera.position.set(0, 0.4, 6.2);
+
+          threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+          threeRenderer.setSize(w, h);
+          threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          if (threeRenderer.domElement && typeof Node !== 'undefined' && threeRenderer.domElement instanceof Node) {
+            container.innerHTML = '';
+            container.appendChild(threeRenderer.domElement);
+            webglOk = true;
+          }
+        } catch (err) {
+          webglOk = false;
+        }
+      }
+
+      if (webglOk) {
+        useCanvas3DFallback = false;
+        const amb = new THREE.AmbientLight(0xffffff, 0.72);
+        threeScene.add(amb);
+        const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
+        dir1.position.set(5, 7, 6);
+        threeScene.add(dir1);
+        const dir2 = new THREE.DirectionalLight(0xd0e2ff, 0.4);
+        dir2.position.set(-5, -4, -3);
+        threeScene.add(dir2);
+
+        molGroup = new THREE.Group();
+        threeScene.add(molGroup);
+      } else {
+        useCanvas3DFallback = true;
+        fallbackCanvas = document.createElement('canvas');
+        fallbackCanvas.width = w;
+        fallbackCanvas.height = h;
+        fallbackCanvas.style.width = '100%';
+        fallbackCanvas.style.height = '100%';
+        fallbackCanvas.style.display = 'block';
+        container.innerHTML = '';
+        container.appendChild(fallbackCanvas);
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        if (molGroup && !useCanvas3DFallback) {
+          molGroup.rotation.y += dx * 0.012;
+          molGroup.rotation.x += dy * 0.012;
+        } else {
+          fallbackRot.y += dx * 0.012;
+          fallbackRot.x += dy * 0.012;
+          drawFallback3D();
+        }
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('resize', resizeThree);
+
+      if (threeAnimId) cancelAnimationFrame(threeAnimId);
+      function animate() {
+        threeAnimId = requestAnimationFrame(animate);
+        if (!useCanvas3DFallback && threeRenderer && threeScene && threeCamera) {
+          if (molGroup && autoRotate && !isDragging) {
+            molGroup.rotation.y += 0.006;
+          }
+          threeRenderer.render(threeScene, threeCamera);
+        } else if (useCanvas3DFallback) {
+          if (autoRotate && !isDragging) {
+            fallbackRot.y += 0.008;
+            drawFallback3D();
+          }
+        }
+      }
+      animate();
+    }
+
+    function drawFallback3D() {
+      if (!fallbackCanvas || !current3DMol) return;
+      const ctx = fallbackCanvas.getContext('2d');
+      if (!ctx) return;
+      const w = fallbackCanvas.width;
+      const h = fallbackCanvas.height;
+      ctx.fillStyle = getToken('--stage-bg');
+      ctx.fillRect(0, 0, w, h);
+
+      const atoms = current3DMol.atoms || [];
+      const bonds = current3DMol.bonds || [];
+      if (!atoms.length) return;
+
+      let cx = 0, cy = 0, cz = 0;
+      atoms.forEach(a => { cx += a.x; cy += a.y; cz += a.z; });
+      cx /= atoms.length; cy /= atoms.length; cz /= atoms.length;
+
+      const cosY = Math.cos(fallbackRot.y), sinY = Math.sin(fallbackRot.y);
+      const cosX = Math.cos(fallbackRot.x), sinX = Math.sin(fallbackRot.x);
+      const scale = Math.min(w, h) * 0.14;
+
+      const proj = atoms.map((a, idx) => {
+        const x0 = a.x - cx, y0 = a.y - cy, z0 = a.z - cz;
+        const x1 = x0 * cosY - z0 * sinY;
+        const z1 = x0 * sinY + z0 * cosY;
+        const y2 = y0 * cosX - z1 * sinX;
+        const z2 = y0 * sinX + z1 * cosX;
+        const fov = 7 / (7 - z2 * 0.45);
+        return { idx, el: a.el, sx: w / 2 + x1 * scale * fov, sy: h / 2 - y2 * scale * fov, z: z2, fov };
+      });
+
+      ctx.strokeStyle = '#9ea4ad';
+      bonds.forEach(([i, j, ord]) => {
+        const p1 = proj[i], p2 = proj[j];
+        if (!p1 || !p2) return;
+        ctx.lineWidth = ord === 1 ? 4 : ord === 2 ? 6 : 8;
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      });
+
+      const radii = { C: 18, H: 11, O: 16, N: 17, Br: 20 };
+      const colors = {
+        C: getToken('--atom-c'),
+        H: getToken('--atom-h'),
+        O: getToken('--atom-o'),
+        N: getToken('--atom-n'),
+        Br: getToken('--atom-br')
+      };
+
+      proj.slice().sort((a, b) => a.z - b.z).forEach(p => {
+        const r = (radii[p.el] || 14) * p.fov;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = colors[p.el] || '#888888';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = p.el === 'H' ? '#161616' : '#ffffff';
+        ctx.font = '600 11px IBM Plex Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.el, p.sx, p.sy);
+      });
+    }
+
+    function resizeThree() {
+      const container = document.getElementById('mol-3d-container');
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        if (!useCanvas3DFallback && threeRenderer && threeCamera) {
+          threeCamera.aspect = w / h;
+          threeCamera.updateProjectionMatrix();
+          threeRenderer.setSize(w, h);
+        } else if (fallbackCanvas) {
+          fallbackCanvas.width = w;
+          fallbackCanvas.height = h;
+          drawFallback3D();
+        }
+      }
+    }
+
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+    }
+
+    function renderMoleculeData(mol) {
+      const nameEl = document.getElementById('mol-info-name');
+      const metaEl = document.getElementById('mol-info-meta');
+      const descEl = document.getElementById('mol-info-desc');
+      if (nameEl) nameEl.textContent = mol.name;
+      if (metaEl) metaEl.textContent = mol.meta;
+      if (descEl) descEl.textContent = mol.desc;
+
+      render2DSVG(mol);
+      render3DScene(mol);
+    }
+
+    function loadPresetMolecule(key) {
+      const mol = MOLECULES[key] || MOLECULES.methane;
+      renderMoleculeData(mol);
+    }
+
+    function render2DSVG(mol) {
+      const host = document.getElementById('mol-2d-container');
+      if (!host) return;
+      const ink = getToken('--on-surface');
+      const atomColors = {
+        C: getToken('--atom-c'),
+        H: getToken('--on-surface-variant'),
+        O: getToken('--atom-o'),
+        N: getToken('--atom-n'),
+        Br: getToken('--atom-br')
+      };
+
+      let lines = '';
+      mol.links2d.forEach(([a, b, order]) => {
+        const p1 = mol.svg2d[a];
+        const p2 = mol.svg2d[b];
+        if (!p1 || !p2) return;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        if (order === 1) {
+          lines += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${ink}" stroke-width="2.5"/>`;
+        } else if (order === 2) {
+          lines += `<line x1="${p1.x+nx*3.5}" y1="${p1.y+ny*3.5}" x2="${p2.x+nx*3.5}" y2="${p2.y+ny*3.5}" stroke="${ink}" stroke-width="2.2"/>`;
+          lines += `<line x1="${p1.x-nx*3.5}" y1="${p1.y-ny*3.5}" x2="${p2.x-nx*3.5}" y2="${p2.y-ny*3.5}" stroke="${ink}" stroke-width="2.2"/>`;
+        } else if (order === 3) {
+          lines += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${ink}" stroke-width="2"/>`;
+          lines += `<line x1="${p1.x+nx*5}" y1="${p1.y+ny*5}" x2="${p2.x+nx*5}" y2="${p2.y+ny*5}" stroke="${ink}" stroke-width="2"/>`;
+          lines += `<line x1="${p1.x-nx*5}" y1="${p1.y-ny*5}" x2="${p2.x-nx*5}" y2="${p2.y-ny*5}" stroke="${ink}" stroke-width="2"/>`;
+        }
+      });
+
+      let nodes = '';
+      const bg = getToken('--background');
+      mol.svg2d.forEach(pt => {
+        const fill = atomColors[pt.t] || ink;
+        nodes += `<circle cx="${pt.x}" cy="${pt.y}" r="14" fill="${bg}"/>`;
+        nodes += `<text x="${pt.x}" y="${pt.y+5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="16" fill="${fill}">${pt.t}</text>`;
+      });
+
+      host.innerHTML = `<svg viewBox="0 0 330 260" width="100%" height="260" aria-label="2D структурная формула">${lines}${nodes}</svg>`;
+    }
+
+    function render3DScene(mol) {
+      current3DMol = mol;
+      if (useCanvas3DFallback) {
+        drawFallback3D();
+        return;
+      }
+      if (!molGroup || typeof THREE === 'undefined') return;
+      while (molGroup.children.length > 0) {
+        molGroup.remove(molGroup.children[0]);
+      }
+
+      const radii = { C: 0.42, H: 0.26, O: 0.38, N: 0.40, Br: 0.48 };
+      const palette = {
+        C: new THREE.Color(getToken('--atom-c')),
+        H: new THREE.Color(getToken('--atom-h')),
+        O: new THREE.Color(getToken('--atom-o')),
+        N: new THREE.Color(getToken('--atom-n')),
+        Br: new THREE.Color(getToken('--atom-br'))
+      };
+
+      const pts = mol.atoms.map(a => new THREE.Vector3(a.x, a.y, a.z));
+      // Center molecule
+      const center = new THREE.Vector3();
+      pts.forEach(p => center.add(p));
+      if (pts.length) center.divideScalar(pts.length);
+
+      mol.atoms.forEach((a, idx) => {
+        const geom = new THREE.SphereGeometry(radii[a.el] || 0.35, 24, 24);
+        const mat = new THREE.MeshStandardMaterial({
+          color: palette[a.el] || 0x888888,
+          roughness: 0.32,
+          metalness: 0.1
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.position.copy(pts[idx]).sub(center);
+        molGroup.add(mesh);
+      });
+
+      const bondMat = new THREE.MeshStandardMaterial({ color: 0x9ea4ad, roughness: 0.45 });
+      mol.bonds.forEach(([i, j, order]) => {
+        const p1 = pts[i].clone().sub(center);
+        const p2 = pts[j].clone().sub(center);
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+        const up = new THREE.Vector3(0, 1, 0);
+        const quat = new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize());
+
+        const offsets = order === 1 ? [0] : order === 2 ? [-0.09, 0.09] : [-0.13, 0, 0.13];
+        const perp = new THREE.Vector3(0, 0, 1);
+        if (Math.abs(dir.clone().normalize().dot(perp)) > 0.9) perp.set(1, 0, 0);
+        const side = new THREE.Vector3().crossVectors(dir, perp).normalize();
+
+        offsets.forEach(off => {
+          const cylGeom = new THREE.CylinderGeometry(order === 1 ? 0.08 : 0.05, order === 1 ? 0.08 : 0.05, len, 12);
+          const cyl = new THREE.Mesh(cylGeom, bondMat);
+          cyl.position.copy(mid).addScaledVector(side, off);
+          cyl.quaternion.copy(quat);
+          molGroup.add(cyl);
+        });
+      });
+
+      // Adjust camera zoom based on bounding span
+      let maxR = 1.8;
+      pts.forEach(p => { maxR = Math.max(maxR, p.distanceTo(center)); });
+      if (threeCamera) threeCamera.position.z = Math.max(5.4, maxR * 2.5);
+    }
+
+    function updateCustomMolecule() {
+      const cSlider = document.getElementById('builder-c');
+      const lbl = document.getElementById('builder-c-val');
+      if (cSlider && lbl) lbl.textContent = cSlider.value;
+    }
+
+    function applyCustomMolecule() {
+      const nC = Number(document.getElementById('builder-c')?.value || 2);
+      let bondOrder = Number(document.getElementById('builder-bond')?.value || 1);
+      if (nC < 2) bondOrder = 1;
+      const fg = document.getElementById('builder-fg')?.value || 'H';
+
+      const atoms = [];
+      const bonds = [];
+      const svg2d = [];
+      const links2d = [];
+
+      // Place C backbone
+      for (let i = 0; i < nC; i++) {
+        const x3 = (i - (nC - 1) / 2) * 1.45;
+        const y3 = (bondOrder === 1 && nC > 2) ? (i % 2 === 0 ? -0.25 : 0.25) : 0;
+        atoms.push({ el: 'C', x: x3, y: y3, z: 0 });
+        const sx = 55 + i * 54;
+        const sy = 130;
+        svg2d.push({ t: 'C', x: sx, y: sy });
+        if (i > 0) {
+          const ord = (i === 1) ? bondOrder : 1;
+          bonds.push([i - 1, i, ord]);
+          links2d.push([i - 1, i, ord]);
+        }
+      }
+
+      // Attach functional group at C0 (leftmost) or terminal
+      const cLast = nC - 1;
+      const cLastPt = atoms[cLast];
+      const sLastPt = svg2d[cLast];
+      let fgAtoms = 0;
+      if (fg === 'OH') {
+        const oIdx = atoms.length;
+        atoms.push({ el: 'O', x: cLastPt.x + 1.15, y: cLastPt.y + 0.55, z: 0 });
+        atoms.push({ el: 'H', x: cLastPt.x + 1.9, y: cLastPt.y + 0.1, z: 0 });
+        bonds.push([cLast, oIdx, 1], [oIdx, oIdx + 1, 1]);
+        svg2d.push({ t: 'O', x: sLastPt.x + 42, y: sLastPt.y }, { t: 'H', x: sLastPt.x + 76, y: sLastPt.y });
+        links2d.push([cLast, oIdx, 1], [oIdx, oIdx + 1, 1]);
+        fgAtoms = 1;
+      } else if (fg === 'Br') {
+        const bIdx = atoms.length;
+        atoms.push({ el: 'Br', x: cLastPt.x + 1.35, y: cLastPt.y + 0.45, z: 0 });
+        bonds.push([cLast, bIdx, 1]);
+        svg2d.push({ t: 'Br', x: sLastPt.x + 48, y: sLastPt.y });
+        links2d.push([cLast, bIdx, 1]);
+        fgAtoms = 1;
+      } else if (fg === 'NH2') {
+        const nIdx = atoms.length;
+        atoms.push({ el: 'N', x: cLastPt.x + 1.2, y: cLastPt.y + 0.4, z: 0 });
+        atoms.push({ el: 'H', x: cLastPt.x + 1.85, y: cLastPt.y + 0.95, z: 0.4 });
+        atoms.push({ el: 'H', x: cLastPt.x + 1.85, y: cLastPt.y - 0.15, z: -0.4 });
+        bonds.push([cLast, nIdx, 1], [nIdx, nIdx + 1, 1], [nIdx, nIdx + 2, 1]);
+        svg2d.push({ t: 'N', x: sLastPt.x + 44, y: sLastPt.y }, { t: 'H', x: sLastPt.x + 75, y: sLastPt.y - 26 }, { t: 'H', x: sLastPt.x + 75, y: sLastPt.y + 26 });
+        links2d.push([cLast, nIdx, 1], [nIdx, nIdx + 1, 1], [nIdx, nIdx + 2, 1]);
+        fgAtoms = 1;
+      } else if (fg === 'COOH') {
+        const o1 = atoms.length;
+        atoms.push({ el: 'O', x: cLastPt.x + 0.4, y: cLastPt.y + 1.15, z: 0 });
+        atoms.push({ el: 'O', x: cLastPt.x + 1.1, y: cLastPt.y - 0.7, z: 0 });
+        atoms.push({ el: 'H', x: cLastPt.x + 1.85, y: cLastPt.y - 0.35, z: 0 });
+        bonds.push([cLast, o1, 2], [cLast, o1 + 1, 1], [o1 + 1, o1 + 2, 1]);
+        svg2d.push({ t: 'O', x: sLastPt.x + 15, y: sLastPt.y - 52 }, { t: 'O', x: sLastPt.x + 44, y: sLastPt.y + 42 }, { t: 'H', x: sLastPt.x + 78, y: sLastPt.y + 42 });
+        links2d.push([cLast, o1, 2], [cLast, o1 + 1, 1], [o1 + 1, o1 + 2, 1]);
+        fgAtoms = 3;
+      }
+
+      // Fill remaining valences with H
+      let totalH = 0;
+      for (let i = 0; i < nC; i++) {
+        let used = 0;
+        if (i > 0) used += (i === 1 ? bondOrder : 1);
+        if (i < nC - 1) used += (i === 0 ? bondOrder : 1);
+        if (i === cLast) used += fgAtoms;
+        const rem = Math.max(0, 4 - used);
+        const cp = atoms[i];
+        const sp = svg2d[i];
+        const dirs3 = [[0, 0.95, 0.55], [0, -0.95, -0.55], [-0.85, 0.4, -0.5], [0.85, -0.4, 0.5]];
+        const dirs2 = [[0, -52], [0, 52], [-42, 0], [42, 0]];
+        for (let h = 0; h < rem; h++) {
+          const d3 = dirs3[h % dirs3.length];
+          const d2 = dirs2[h % dirs2.length];
+          const hIdx = atoms.length;
+          atoms.push({ el: 'H', x: cp.x + d3[0], y: cp.y + d3[1], z: cp.z + d3[2] });
+          bonds.push([i, hIdx, 1]);
+          svg2d.push({ t: 'H', x: sp.x + d2[0], y: sp.y + d2[1] });
+          links2d.push([i, hIdx, 1]);
+          totalH++;
+        }
+      }
+
+      const hybStr = bondOrder === 3 ? 'sp (180°)' : bondOrder === 2 ? 'sp² (120°)' : 'sp³ (109.5°)';
+      const fgLabel = fg === 'H' ? '' : fg === 'COOH' ? ' (кислота)' : `–${fg}`;
+      const formula = `C${nC > 1 ? nC : ''}H${totalH + (fg === 'OH' || fg === 'COOH' ? 1 : fg === 'NH2' ? 2 : 0)}${fg === 'OH' ? 'O' : fg === 'COOH' ? 'O₂' : fg === 'NH2' ? 'N' : fg === 'Br' ? 'Br' : ''}`;
+      renderMoleculeData({
+        name: `Пользовательская модель · ${formula}${fgLabel}`,
+        meta: `Атомов C: ${nC} · Кратность связи: ${bondOrder} · Гибридизация: ${hybStr}`,
+        desc: `Построено с соблюдением четырёхвалентности каждого атома углерода.`,
+        atoms, bonds, svg2d, links2d
+      });
+    }
+
+    // Lab 2: Hybridization SVG
+    function renderHybridization() {
+      const type = document.getElementById('hyb-type')?.value || 'sp3';
+      const stage = document.getElementById('hyb-stage')?.value || 'hybrid';
+      const host = document.getElementById('hyb-svg-host');
+      const titleEl = document.getElementById('hyb-title');
+      const descEl = document.getElementById('hyb-desc');
+      if (!host) return;
+
+      const info = {
+        sp3: {
+          title: `sp³-гибридизация (1s + 3p → 4 sp³)`,
+          desc: `Смешиваются одна 2s- и три 2p-орбитали. Образуются 4 одинаковые гибридные орбитали под углом 109.5° (тетраэдр). Все связи σ.`
+        },
+        sp2: {
+          title: `sp²-гибридизация (1s + 2p → 3 sp² + 1p)`,
+          desc: `Смешиваются одна 2s- и две 2p-орбитали → 3 гибридные орбитали в одной плоскости под углом 120°. Одна p-орбиталь остаётся негибридной для π-связи.`
+        },
+        sp: {
+          title: `sp-гибридизация (1s + 1p → 2 sp + 2p)`,
+          desc: `Смешиваются одна 2s- и одна 2p-орбиталь → 2 линейные орбитали под углом 180°. Две негибридные p-орбитали образуют две π-связи.`
+        }
+      }[type];
+
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+
+      const ink = getToken('--on-surface');
+      const muted = getToken('--on-surface-variant');
+      const cHyb = getToken('--orbital-hybrid');
+      const cP = getToken('--orbital-p');
+      const cS = getToken('--orbital-s');
+      const grid = getToken('--outline-variant');
+
+      // Top part: Energy diagram 2s & 2p boxes
+      let boxes = '';
+      if (stage === 'ground') {
+        boxes = `
+          <text x="30" y="38" font-family="IBM Plex Mono" font-size="13" fill="${ink}">Основное состояние C: 1s² 2s² 2p²</text>
+          <rect x="30" y="60" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/>
+          <text x="52" y="88" text-anchor="middle" font-size="18" fill="${cS}">↑↓</text>
+          <text x="52" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${muted}">2s</text>
+          <g transform="translate(110,60)">
+            <rect x="0" y="0" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-size="18" fill="${cP}">↑</text>
+            <rect x="44" y="0" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/><text x="66" y="28" text-anchor="middle" font-size="18" fill="${cP}">↑</text>
+            <rect x="88" y="0" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/>
+            <text x="66" y="62" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${muted}">2p (1 свободная)</text>
+          </g>`;
+      } else if (stage === 'excited') {
+        boxes = `
+          <text x="30" y="38" font-family="IBM Plex Mono" font-size="13" fill="${ink}">Возбуждённое состояние C*: 1s² 2s¹ 2p³</text>
+          <rect x="30" y="60" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/>
+          <text x="52" y="88" text-anchor="middle" font-size="18" fill="${cS}">↑</text>
+          <text x="52" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${muted}">2s¹</text>
+          <g transform="translate(110,60)">
+            <rect x="0" y="0" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-size="18" fill="${cP}">↑</text>
+            <rect x="44" y="0" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/><text x="66" y="28" text-anchor="middle" font-size="18" fill="${cP}">↑</text>
+            <rect x="88" y="0" width="44" height="44" fill="none" stroke="${ink}" stroke-width="2"/><text x="110" y="28" text-anchor="middle" font-size="18" fill="${cP}">↑</text>
+            <text x="66" y="62" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${muted}">2p³ (4 неспаренных e⁻)</text>
+          </g>`;
+      } else {
+        const nHyb = type === 'sp3' ? 4 : type === 'sp2' ? 3 : 2;
+        const nUn = 4 - nHyb;
+        boxes = `<text x="30" y="38" font-family="IBM Plex Mono" font-size="13" fill="${ink}">Гибридизация: ${nHyb} гибридных (${type}) + ${nUn} негибридных p</text>`;
+        for (let i = 0; i < nHyb; i++) {
+          boxes += `<rect x="${30 + i*48}" y="60" width="44" height="44" fill="none" stroke="${cHyb}" stroke-width="2"/>
+            <text x="${52 + i*48}" y="88" text-anchor="middle" font-size="18" fill="${cHyb}">↑</text>`;
+        }
+        boxes += `<text x="${30 + nHyb*24}" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${cHyb}">${type}</text>`;
+        for (let j = 0; j < nUn; j++) {
+          const px = 260 + j * 48;
+          boxes += `<rect x="${px}" y="60" width="44" height="44" fill="none" stroke="${cP}" stroke-width="2"/>
+            <text x="${px+22}" y="88" text-anchor="middle" font-size="18" fill="${cP}">↑</text>`;
+        }
+        if (nUn > 0) {
+          boxes += `<text x="${260 + nUn*24}" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${cP}">негибридные p</text>`;
+        }
+      }
+
+      // Bottom part: Geometric orbital lobes
+      let geom = '';
+      if (stage === 'ground' || stage === 'excited') {
+        geom = `
+          <circle cx="150" cy="255" r="36" fill="${cS}" fill-opacity="0.2" stroke="${cS}" stroke-width="2"/>
+          <text x="150" y="315" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${ink}">2s (сфера)</text>
+          <g transform="translate(360,255)">
+            <ellipse cx="0" cy="-34" rx="18" ry="34" fill="${cP}" fill-opacity="0.2" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="0" cy="34" rx="18" ry="34" fill="${cP}" fill-opacity="0.2" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="-34" cy="0" rx="34" ry="18" fill="${cP}" fill-opacity="0.12" stroke="${cP}" stroke-dasharray="4 3"/>
+            <ellipse cx="34" cy="0" rx="34" ry="18" fill="${cP}" fill-opacity="0.12" stroke="${cP}" stroke-dasharray="4 3"/>
+            <text x="0" y="88" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${ink}">2p гантели (px, py, pz)</text>
+          </g>`;
+      } else if (type === 'sp3') {
+        geom = `
+          <g transform="translate(260,255)">
+            <ellipse cx="0" cy="-48" rx="16" ry="44" fill="${cHyb}" fill-opacity="0.25" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="44" cy="24" rx="40" ry="15" transform="rotate(28 44 24)" fill="${cHyb}" fill-opacity="0.25" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="-44" cy="24" rx="40" ry="15" transform="rotate(-28 -44 24)" fill="${cHyb}" fill-opacity="0.25" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="14" cy="40" rx="14" ry="32" transform="rotate(14 14 40)" fill="${cHyb}" fill-opacity="0.15" stroke="${cHyb}" stroke-dasharray="4 2"/>
+            ${stage === 'bonds' ? `
+              <circle cx="0" cy="-92" r="14" fill="${cS}" fill-opacity="0.3" stroke="${cS}" stroke-width="2"/>
+              <circle cx="84" cy="46" r="14" fill="${cS}" fill-opacity="0.3" stroke="${cS}" stroke-width="2"/>
+              <circle cx="-84" cy="46" r="14" fill="${cS}" fill-opacity="0.3" stroke="${cS}" stroke-width="2"/>
+              <text x="0" y="-112" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${ink}">σ (C–H)</text>
+            ` : ''}
+            <circle cx="0" cy="0" r="8" fill="${ink}"/>
+            <text x="0" y="102" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="${ink}">Тетраэдр · 109.5° · 4 σ-связи</text>
+          </g>`;
+      } else if (type === 'sp2') {
+        geom = `
+          <g transform="translate(260,255)">
+            <ellipse cx="-65" cy="0" rx="34" ry="14" fill="${cHyb}" fill-opacity="0.22" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="-105" cy="-38" rx="30" ry="13" transform="rotate(55 -105 -38)" fill="${cHyb}" fill-opacity="0.22" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="-105" cy="38" rx="30" ry="13" transform="rotate(-55 -105 38)" fill="${cHyb}" fill-opacity="0.22" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="65" cy="0" rx="34" ry="14" fill="${cHyb}" fill-opacity="0.22" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="105" cy="-38" rx="30" ry="13" transform="rotate(-55 105 -38)" fill="${cHyb}" fill-opacity="0.22" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="105" cy="38" rx="30" ry="13" transform="rotate(55 105 38)" fill="${cHyb}" fill-opacity="0.22" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="-55" cy="-42" rx="14" ry="38" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="-55" cy="42" rx="14" ry="38" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="55" cy="-42" rx="14" ry="38" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="55" cy="42" rx="14" ry="38" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            ${stage === 'bonds' ? `
+              <path d="M-55,-65 Q0,-80 55,-65" fill="none" stroke="${cP}" stroke-width="3" stroke-dasharray="5 3"/>
+              <path d="M-55,65 Q0,80 55,65" fill="none" stroke="${cP}" stroke-width="3" stroke-dasharray="5 3"/>
+              <text x="0" y="-85" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${cP}">π-связь (боковое перекрывание)</text>
+              <text x="0" y="18" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${cHyb}">σ-связь</text>
+            ` : ''}
+            <circle cx="-55" cy="0" r="7" fill="${ink}"/><circle cx="55" cy="0" r="7" fill="${ink}"/>
+            <text x="0" y="102" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="${ink}">Плоскость · 120° · 1σ + 1π</text>
+          </g>`;
+      } else {
+        geom = `
+          <g transform="translate(260,255)">
+            <ellipse cx="-55" cy="0" rx="38" ry="13" fill="${cHyb}" fill-opacity="0.24" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="-115" cy="0" rx="28" ry="12" fill="${cHyb}" fill-opacity="0.24" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="55" cy="0" rx="38" ry="13" fill="${cHyb}" fill-opacity="0.24" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="115" cy="0" rx="28" ry="12" fill="${cHyb}" fill-opacity="0.24" stroke="${cHyb}" stroke-width="2"/>
+            <ellipse cx="-60" cy="-42" rx="12" ry="36" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="-60" cy="42" rx="12" ry="36" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="60" cy="-42" rx="12" ry="36" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            <ellipse cx="60" cy="42" rx="12" ry="36" fill="${cP}" fill-opacity="0.25" stroke="${cP}" stroke-width="2"/>
+            ${stage === 'bonds' ? `
+              <path d="M-60,-62 Q0,-76 60,-62" fill="none" stroke="${cP}" stroke-width="3" stroke-dasharray="4 3"/>
+              <path d="M-60,62 Q0,76 60,62" fill="none" stroke="${cP}" stroke-width="3" stroke-dasharray="4 3"/>
+              <text x="0" y="-82" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="${cP}">Две перпендикулярные π-связи</text>
+            ` : ''}
+            <circle cx="-60" cy="0" r="7" fill="${ink}"/><circle cx="60" cy="0" r="7" fill="${ink}"/>
+            <text x="0" y="102" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="${ink}">Линейная геометрия · 180° · 1σ + 2π</text>
+          </g>`;
+      }
+
+      host.innerHTML = `<svg viewBox="0 0 540 390" width="100%" height="390">
+        <line x1="20" y1="145" x2="520" y2="145" stroke="${grid}" stroke-width="1"/>
+        ${boxes}
+        ${geom}
+      </svg>`;
+    }
+
+    // Lab 3: Reactions Simulator
+    let currentRxnKey = 'alkane_sub';
+    let currentRxnStep = 0;
+
+    function selectReaction(key) {
+      currentRxnKey = key;
+      currentRxnStep = 0;
+      const slider = document.getElementById('rxn-step');
+      if (slider) slider.value = '0';
+      renderReactionStep(0);
+    }
+
+    function stepReaction(delta) {
+      const next = Math.max(0, Math.min(2, currentRxnStep + delta));
+      const slider = document.getElementById('rxn-step');
+      if (slider) slider.value = String(next);
+      renderReactionStep(next);
+    }
+
+    function renderReactionStep(stepVal) {
+      const parsed = Number(stepVal);
+      const rxn = REACTIONS[currentRxnKey] || REACTIONS.alkane_sub;
+      const maxIdx = Math.max(0, (rxn.steps || []).length - 1);
+      currentRxnStep = Number.isFinite(parsed) ? Math.max(0, Math.min(maxIdx, Math.round(parsed))) : 0;
+      const step = (rxn.steps && rxn.steps[currentRxnStep]) || { title: `Этап`, desc: `` };
+
+      const lbl = document.getElementById('rxn-step-lbl');
+      const eqEl = document.getElementById('rxn-equation');
+      const effEl = document.getElementById('rxn-effect');
+      const host = document.getElementById('rxn-svg-host');
+
+      if (lbl) lbl.textContent = `${currentRxnStep + 1} / 3`;
+      if (eqEl) eqEl.innerHTML = `<span class="reaction-cond">${rxn.type}</span><strong>${rxn.eq}</strong>`;
+      if (effEl) effEl.textContent = rxn.effect;
+      if (!host) return;
+
+      const ink = getToken('--on-surface');
+      const blue = getToken('--primary');
+      const red = getToken('--error');
+      const green = getToken('--tertiary');
+      const bgLow = getToken('--surface-container');
+
+      const progressPct = currentRxnStep === 0 ? 15 : currentRxnStep === 1 ? 50 : 90;
+      const stageColor = currentRxnStep === 2 ? green : currentRxnStep === 1 ? red : blue;
+
+      host.innerHTML = `<svg viewBox="0 0 560 310" width="100%" height="310">
+        <rect x="20" y="20" width="520" height="58" fill="${bgLow}"/>
+        <text x="36" y="44" font-family="IBM Plex Mono" font-size="12" fill="${stageColor}" font-weight="600">ЭТАП ${currentRxnStep + 1}: ${step.title}</text>
+        <text x="36" y="65" font-family="IBM Plex Sans" font-size="13" fill="${ink}">${step.desc.slice(0, 76)}</text>
+
+        <!-- Reaction progress bar -->
+        <rect x="20" y="96" width="520" height="6" fill="${getToken('--surface-container-high')}"/>
+        <rect x="20" y="96" width="${520 * progressPct / 100}" height="6" fill="${stageColor}"/>
+
+        <!-- Visual bond state -->
+        <g transform="translate(40,130)">
+          <rect x="0" y="0" width="210" height="145" fill="${bgLow}" stroke="${currentRxnStep===0 ? blue : getToken('--outline-variant')}" stroke-width="2"/>
+          <text x="15" y="26" font-family="IBM Plex Mono" font-size="12" fill="${ink}">СУБСТРАТ И РЕАГЕНТ</text>
+          <text x="15" y="70" font-family="IBM Plex Mono" font-size="15" font-weight="600" fill="${ink}">${rxn.eq.split('→')[0].trim().slice(0, 26)}</text>
+          <text x="15" y="105" font-family="IBM Plex Sans" font-size="13" fill="${currentRxnStep===1 ? red : ink}">
+            ${currentRxnStep === 0 ? 'Связи целы' : currentRxnStep === 1 ? 'Разрыв старой связи (σ / π)' : 'Реагент израсходован'}
+          </text>
+        </g>
+
+        <path d="M262,202 L298,202 M288,194 L298,202 L288,210" fill="none" stroke="${stageColor}" stroke-width="3"/>
+
+        <g transform="translate(310,130)">
+          <rect x="0" y="0" width="210" height="145" fill="${bgLow}" stroke="${currentRxnStep===2 ? green : getToken('--outline-variant')}" stroke-width="2"/>
+          <text x="15" y="26" font-family="IBM Plex Mono" font-size="12" fill="${ink}">РЕЗУЛЬТАТ ПРЕВРАЩЕНИЯ</text>
+          <text x="15" y="70" font-family="IBM Plex Mono" font-size="15" font-weight="600" fill="${currentRxnStep===2 ? green : ink}">${(rxn.eq.split('→')[1] || '').trim().slice(0, 26)}</text>
+          <text x="15" y="105" font-family="IBM Plex Sans" font-size="13" fill="${currentRxnStep===2 ? green : ink}">
+            ${currentRxnStep === 0 ? 'Ожидание активации' : currentRxnStep === 1 ? 'Переходное состояние' : 'Образование новой связи'}
+          </text>
+        </g>
+      </svg>`;
+    }
+
+    // Lab 4: Isomers & Electron Density
+    const ISOMER_PAIRS = {
+      c4h10: {
+        aTitle: `н-Бутан (линейная цепь)`, aForm: `CH₃–CH₂–CH₂–CH₃`, aNote: `tкип = −0.5 °C`,
+        bTitle: `Изобутан (2-метилпропан)`, bForm: `CH₃–CH(CH₃)–CH₃`, bNote: `tкип = −11.7 °C (разветвлённый)`
+      },
+      c4h8_pos: {
+        aTitle: `Бутен-1 (связь у 1-го атома C)`, aForm: `CH₂=CH–CH₂–CH₃`, aNote: `Изомерия положения связи`,
+        bTitle: `Бутен-2 (связь у 2-го атома C)`, bForm: `CH₃–CH=CH–CH₃`, bNote: `Другое положение C=C`
+      },
+      c4h8_geom: {
+        aTitle: `цис-Бутен-2`, aForm: `CH₃ и CH₃ по одну сторону C=C`, aNote: `tкип = +3.7 °C (полярнее)`,
+        bTitle: `транс-Бутен-2`, bForm: `CH₃ и CH₃ по разные стороны C=C`, bNote: `tкип = +0.9 °C (симметричнее)`
+      },
+      c2h6o: {
+        aTitle: `Этанол (класс: спирты)`, aForm: `CH₃–CH₂–OH`, aNote: `tкип = +78 °C (есть H-связи!)`,
+        bTitle: `Диметиловый эфир (простые эфиры)`, bForm: `CH₃–O–CH₃`, bNote: `tкип = −24 °C (газ, нет H-связей)`
+      },
+      c4h6: {
+        aTitle: `Бутин-1 (класс: алкины)`, aForm: `HC≡C–CH₂–CH₃`, aNote: `Одна тройная связь C≡C`,
+        bTitle: `Бутадиен-1,3 (класс: алкадиены)`, bForm: `CH₂=CH–CH=CH₂`, bNote: `Две двойные связи C=C`
+      }
+    };
+
+    function renderIsomerPair(key) {
+      const host = document.getElementById('iso-svg-host');
+      const p = ISOMER_PAIRS[key] || ISOMER_PAIRS.c4h10;
+      if (!host) return;
+      const ink = getToken('--on-surface');
+      const bg = getToken('--surface-container');
+      const blue = getToken('--primary');
+      const purp = getToken('--data-2');
+
+      host.innerHTML = `<svg viewBox="0 0 460 280" width="100%" height="280">
+        <rect x="16" y="20" width="428" height="105" fill="${bg}" stroke="${blue}" stroke-width="2"/>
+        <text x="32" y="48" font-family="IBM Plex Mono" font-size="12" fill="${blue}" font-weight="600">ИЗОМЕР А · ${p.aTitle}</text>
+        <text x="32" y="82" font-family="IBM Plex Mono" font-size="18" font-weight="600" fill="${ink}">${p.aForm}</text>
+        <text x="32" y="108" font-family="IBM Plex Sans" font-size="13" fill="${ink}">${p.aNote}</text>
+
+        <rect x="16" y="150" width="428" height="105" fill="${bg}" stroke="${purp}" stroke-width="2"/>
+        <text x="32" y="178" font-family="IBM Plex Mono" font-size="12" fill="${purp}" font-weight="600">ИЗОМЕР Б · ${p.bTitle}</text>
+        <text x="32" y="212" font-family="IBM Plex Mono" font-size="18" font-weight="600" fill="${ink}">${p.bForm}</text>
+        <text x="32" y="238" font-family="IBM Plex Sans" font-size="13" fill="${ink}">${p.bNote}</text>
+      </svg>`;
+    }
+
+    const DENSITY_DATA = {
+      methanol: {
+        title: `Метанол CH₃–O(δ−)–H(δ+)`,
+        desc: `Высокая электроотрицательность кислорода смещает электронную плотность от H к O. Возникают частичные заряды δ+ и δ− и межмолекулярные водородные связи O–H···O, повышающие tкип до +65 °C.`,
+        charges: [
+          { label: 'CH₃', x: 65, q: '' }, { label: 'O', x: 155, q: 'δ−', c: 'neg' }, { label: 'H', x: 225, q: 'δ+', c: 'pos' },
+          { label: 'O', x: 325, q: 'δ−', c: 'neg' }, { label: 'H', x: 395, q: 'δ+', c: 'pos' }
+        ],
+        hbond: [225, 325],
+        bp: [
+          { name: 'Этан C₂H₆', val: -89 }, { name: 'Метанол CH₃OH', val: 65 }, { name: 'Этанол C₂H₅OH', val: 78 }
+        ]
+      },
+      ethane: {
+        title: `Этан CH₃–CH₃ (неполярная молекула)`,
+        desc: `Связь C–C неполярна, частичные заряды на атомах практически отсутствуют. Межмолекулярные силы очень слабые, поэтому этан кипит уже при −89 °C.`,
+        charges: [
+          { label: 'CH₃', x: 110, q: '0' }, { label: 'CH₃', x: 220, q: '0' }
+        ],
+        hbond: null,
+        bp: [
+          { name: 'Этан C₂H₆', val: -89 }, { name: 'Метанол CH₃OH', val: 65 }, { name: 'Этанол C₂H₅OH', val: 78 }
+        ]
+      },
+      acetic: {
+        title: `Уксусная кислота CH₃COOH (циклические димеры)`,
+        desc: `Две молекулы кислоты соединяются сразу двумя водородными связями между карбонильным кислородом (δ−) и гидроксильным водородом (δ+), поэтому tкип = +118 °C.`,
+        charges: [
+          { label: 'C=O', x: 95, q: 'δ−', c: 'neg' }, { label: 'H–O', x: 220, q: 'δ+', c: 'pos' },
+          { label: 'O=C', x: 330, q: 'δ−', c: 'neg' }
+        ],
+        hbond: [220, 330],
+        bp: [
+          { name: 'Этанол', val: 78 }, { name: 'Вода', val: 100 }, { name: 'Уксусная к-та', val: 118 }
+        ]
+      },
+      methylamine: {
+        title: `Метиламин CH₃–NH₂ (неподелённая пара азота)`,
+        desc: `У атома азота есть неподелённая электронная пара и частичный заряд δ−, что позволяет связывать протон H⁺ из воды с образованием иона CH₃NH₃⁺ и щелочной среды.`,
+        charges: [
+          { label: 'CH₃', x: 90, q: '' }, { label: 'N:', x: 185, q: 'δ−', c: 'neg' }, { label: 'H⁺', x: 295, q: 'акцепт.', c: 'pos' }
+        ],
+        hbond: [185, 295],
+        bp: [
+          { name: 'Метиламин', val: -6 }, { name: 'Метанол', val: 65 }, { name: 'Уксусная к-та', val: 118 }
+        ]
+      }
+    };
+
+    function renderDensity(key) {
+      const d = DENSITY_DATA[key] || DENSITY_DATA.methanol;
+      const tEl = document.getElementById('density-title');
+      const dEl = document.getElementById('density-desc');
+      const host = document.getElementById('density-svg-host');
+      if (tEl) tEl.textContent = d.title;
+      if (dEl) dEl.textContent = d.desc;
+      if (!host) return;
+
+      const ink = getToken('--on-surface');
+      const posC = getToken('--delta-pos');
+      const negC = getToken('--delta-neg');
+      const hbC = getToken('--hbond-color');
+      const grid = getToken('--outline-variant');
+
+      let nodes = '';
+      d.charges.forEach((ch, idx) => {
+        const col = ch.c === 'neg' ? negC : ch.c === 'pos' ? posC : ink;
+        nodes += `<circle cx="${ch.x}" cy="78" r="24" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-width="2"/>
+          <text x="${ch.x}" y="83" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" font-weight="600" fill="${ink}">${ch.label}</text>
+          <text x="${ch.x}" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" font-weight="600" fill="${col}">${ch.q}</text>`;
+        if (idx > 0 && (!d.hbond || ch.x !== d.hbond[1])) {
+          const prev = d.charges[idx - 1];
+          nodes += `<line x1="${prev.x+24}" y1="78" x2="${ch.x-24}" y2="78" stroke="${ink}" stroke-width="2"/>`;
+        }
+      });
+      if (d.hbond) {
+        nodes += `<line x1="${d.hbond[0]+24}" y1="78" x2="${d.hbond[1]-24}" y2="78" stroke="${hbC}" stroke-width="3" stroke-dasharray="5 4"/>
+          <text x="${(d.hbond[0]+d.hbond[1])/2}" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="${hbC}">водородная связь</text>`;
+      }
+
+      // Boiling point bar chart (fig 23.3 Kolevich)
+      let bars = `<text x="20" y="155" font-family="IBM Plex Mono" font-size="12" fill="${ink}">ТЕМПЕРАТУРЫ КИПЕНИЯ (°C)</text>`;
+      d.bp.forEach((b, idx) => {
+        const y = 172 + idx * 32;
+        const w = Math.max(12, Math.abs(b.val) * 1.4);
+        const col = b.val < 0 ? getToken('--data-context') : getToken('--data-1');
+        bars += `<text x="20" y="${y+16}" font-family="IBM Plex Sans" font-size="12" fill="${ink}">${b.name}</text>
+          <rect x="165" y="${y}" width="${w}" height="20" fill="${col}"/>
+          <text x="${173 + w}" y="${y+15}" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="${ink}">${b.val > 0 ? '+'+b.val : b.val} °C</text>`;
+      });
+
+      host.innerHTML = `<svg viewBox="0 0 460 280" width="100%" height="280">
+        ${nodes}
+        <line x1="20" y1="134" x2="440" y2="134" stroke="${grid}" stroke-width="1"/>
+        ${bars}
+      </svg>`;
+    }
+
+    // =========================================================
+    // 9. QUIZZES & FLASHCARDS CONTROLLERS
+    // =========================================================
+    let quizFilter = 'all';
+
+    function filterQuiz(chVal) {
+      quizFilter = chVal;
+      renderQuizzes();
+    }
+
+    function renderQuizzes() {
+      const host = document.getElementById('quiz-container');
+      if (!host) return;
+      const items = QUIZZES.filter(q => quizFilter === 'all' || q.ch === Number(quizFilter));
+      host.innerHTML = items.map((item, idx) => {
+        const chosen = appState.quizAnswers[item.id];
+        const opts = item.opts.map((o, oIdx) => {
+          let cls = 'option-btn';
+          if (chosen !== undefined) {
+            if (oIdx === item.ans) cls += ' is-correct';
+            else if (oIdx === chosen) cls += ' is-wrong';
+          }
+          return `<button type="button" class="${cls}" onclick="answerQuiz('${item.id}', ${oIdx})">
+            <span>${o}</span>
+            <span class="mono-label">${chosen !== undefined && oIdx === item.ans ? 'ВЕРНО' : ''}</span>
+          </button>`;
+        }).join('');
+        return `<div class="mini-check">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono-label">Вопрос ${idx + 1} · Глава ${item.ch}</span>
+            ${chosen !== undefined ? `<span class="tag ${chosen === item.ans ? 'tag-done' : ''}">${chosen === item.ans ? 'Зачтено' : 'Ошибка'}</span>` : ''}
+          </div>
+          <strong>${item.q}</strong>
+          <div style="display:grid; gap:var(--space-xs);">${opts}</div>
+          ${chosen !== undefined ? `<p class="kpi-note" style="margin:0; color:var(--on-surface);">${item.exp}</p>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function answerQuiz(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      renderQuizzes();
+      const item = QUIZZES.find(q => q.id === qId);
+      persistState(item && optIdx === item.ans ? `Правильный ответ!` : `Ответ сохранён — посмотрите пояснение.`);
+    }
+
+    let cardFilter = 'all';
+    let cardIdx = 0;
+    let cardFlipped = false;
+
+    function getFilteredCards() {
+      return FLASHCARDS.filter(c => cardFilter === 'all' || c.ch === Number(cardFilter));
+    }
+
+    function filterCards(chVal) {
+      cardFilter = chVal;
+      cardIdx = 0;
+      cardFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredCards();
+      const card = list[cardIdx] || list[0];
+      if (!card) return;
+      const metaEl = document.getElementById('card-meta');
+      const tagEl = document.getElementById('card-status-tag');
+      const termEl = document.getElementById('card-term');
+      const defEl = document.getElementById('card-def');
+      const mastered = appState.masteredCards.includes(card.id);
+
+      if (metaEl) metaEl.textContent = `Карточка ${cardIdx + 1} из ${list.length} · Глава ${card.ch}`;
+      if (tagEl) {
+        tagEl.textContent = mastered ? 'Изучено' : 'На изучении';
+        tagEl.className = 'tag' + (mastered ? ' tag-done' : '');
+      }
+      if (termEl) termEl.textContent = card.term;
+      if (defEl) {
+        defEl.textContent = card.def;
+        defEl.classList.toggle('hidden', !cardFlipped);
+      }
+    }
+
+    function flipCard() {
+      cardFlipped = !cardFlipped;
+      renderFlashcard();
+    }
+
+    function moveCard(delta) {
+      const list = getFilteredCards();
+      cardIdx = (cardIdx + delta + list.length) % list.length;
+      cardFlipped = false;
+      renderFlashcard();
+    }
+
+    function markCardMastered() {
+      const list = getFilteredCards();
+      const card = list[cardIdx];
+      if (!card) return;
+      if (!appState.masteredCards.includes(card.id)) {
+        appState.masteredCards.push(card.id);
+      }
+      moveCard(1);
+      persistState(`Термин «${card.term}» отмечен как изученный.`);
+    }
+
+    // =========================================================
+    // 10. INITIALIZATION
+    // =========================================================
+    async function initApp() {
+      await loadSavedState();
+      updateKPIs();
+      renderLessonTOC();
+      openLesson(appState.lastLessonId || 'l1', true);
+      renderQuizzes();
+      renderFlashcard();
+      switchView(appState.activeView || 'course');
+
+      const box = document.getElementById('flashcard-box');
+      if (box) {
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            flipCard();
+          }
+        });
+      }
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
